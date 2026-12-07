@@ -9,10 +9,12 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 
 import { AppError } from "../../middleware/error";
 import type { AppContext } from "../../types";
+import { createObjectStorageClientFromConfig } from "../asset/rustfs.client";
 import {
-	createObjectStorageClientFromConfig,
-	resolveObjectStorageConfig,
-} from "../asset/rustfs.client";
+	resolvePublicMediaTarget,
+	uploadToPixelVault,
+	type PublicMediaTarget,
+} from "../asset/pixelvault.client";
 import { requireSelectableAudioModel } from "../new-api-models/new-api-audio-model";
 
 const execFileAsync = promisify(execFile);
@@ -209,6 +211,48 @@ async function probeDurationSec(file: string): Promise<number | null> {
 	}
 }
 
+function requirePublicMediaTarget(c: AppContext): PublicMediaTarget {
+	const target = resolvePublicMediaTarget(c.env);
+	if (!target) {
+		throw new Error("Object storage (OBJECT_STORAGE_PROVIDER) or PIXELVAULT_API_KEY must be configured");
+	}
+	return target;
+}
+
+/** 合成的 mp3 写入唯一的公开媒体宿主（对象存储或 PixelVault），返回上游模型可直接拉取的 URL。 */
+export async function storeGeneratedAudio(
+	target: PublicMediaTarget,
+	userId: string,
+	audioBuf: Buffer,
+	dependencies: { uploadToPixelVault: typeof uploadToPixelVault } = { uploadToPixelVault },
+): Promise<{ url: string; key: string }> {
+	if (target.kind === "pixelvault") {
+		const uploaded = await dependencies.uploadToPixelVault({
+			config: target.config,
+			bytes: new Uint8Array(audioBuf),
+			contentType: "audio/mpeg",
+			filename: `${randomUUID()}.mp3`,
+		});
+		return { url: uploaded.url, key: uploaded.id };
+	}
+	const storageConfig = target.config;
+	const client = createObjectStorageClientFromConfig(storageConfig);
+	const safeUser = userId.replace(/[^a-zA-Z0-9_-]/g, "_");
+	const datePrefix = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+	const key = `gen/audio/${safeUser}/${datePrefix}/${randomUUID()}.mp3`;
+	await client.send(
+		new PutObjectCommand({
+			Bucket: storageConfig.bucket,
+			Key: key,
+			Body: audioBuf,
+			ContentType: "audio/mpeg",
+			CacheControl: "public, max-age=31536000, immutable",
+		}),
+	);
+	const publicBase = storageConfig.publicBase.trim().replace(/\/+$/, "");
+	return { url: publicBase ? `${publicBase}/${key}` : `/${key}`, key };
+}
+
 /**
  * 调 new-api 的 OpenAI 兼容 TTS relay（MiniMax 渠道 → /v1/t2a_v2），拿到音频
  * 字节后转存对象存储，返回公开 URL。
@@ -231,8 +275,7 @@ export async function synthesizeSpeechToStorage(
 	const relay = readNewApiRelayConfig(c);
 	if (!relay) throw new Error("NEW_API_INTERNAL_BASE_URL / NEW_API_INTERNAL_TOKEN 未配置");
 
-	const storageConfig = resolveObjectStorageConfig(c.env);
-	if (!storageConfig) throw new Error("Object storage is not configured");
+	const mediaTarget = requirePublicMediaTarget(c);
 
 	const catalogModel = await requireSelectableAudioModel(c, input.model, "speech");
 	if (!catalogModel.tags.some((tag) => tag.trim().toLowerCase() === "tapcanvas:audio-engine=minimax")) {
@@ -346,22 +389,7 @@ export async function synthesizeSpeechToStorage(
 		await rm(workDir, { recursive: true, force: true }).catch(() => {});
 	}
 
-	const client = createObjectStorageClientFromConfig(storageConfig);
-	const safeUser = userId.replace(/[^a-zA-Z0-9_-]/g, "_");
-	const datePrefix = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-	const key = `gen/audio/${safeUser}/${datePrefix}/${randomUUID()}.mp3`;
-	await client.send(
-		new PutObjectCommand({
-			Bucket: storageConfig.bucket,
-			Key: key,
-			Body: audioBuf,
-			ContentType: "audio/mpeg",
-			CacheControl: "public, max-age=31536000, immutable",
-		}),
-	);
-
-	const publicBase = storageConfig.publicBase.trim().replace(/\/+$/, "");
-	const url = publicBase ? `${publicBase}/${key}` : `/${key}`;
+	const { url, key } = await storeGeneratedAudio(mediaTarget, userId, audioBuf);
 
 	return {
 		url,
@@ -467,8 +495,7 @@ export async function synthesizeDoubaoSpeechToStorage(
 	const relay = readNewApiRelayConfig(c);
 	if (!relay) throw new Error("NEW_API_INTERNAL_BASE_URL / NEW_API_INTERNAL_TOKEN 未配置");
 
-	const storageConfig = resolveObjectStorageConfig(c.env);
-	if (!storageConfig) throw new Error("Object storage is not configured");
+	const mediaTarget = requirePublicMediaTarget(c);
 
 	const catalogModel = await requireSelectableAudioModel(c, input.model, "speech");
 	if (!catalogModel.tags.some((tag) => tag.trim().toLowerCase() === "tapcanvas:audio-engine=doubao")) {
@@ -597,22 +624,7 @@ export async function synthesizeDoubaoSpeechToStorage(
 		durationSec = Math.round(accumulatedDuration * 100) / 100;
 	}
 
-	const client = createObjectStorageClientFromConfig(storageConfig);
-	const safeUser = userId.replace(/[^a-zA-Z0-9_-]/g, "_");
-	const datePrefix = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-	const key = `gen/audio/${safeUser}/${datePrefix}/${randomUUID()}.mp3`;
-	await client.send(
-		new PutObjectCommand({
-			Bucket: storageConfig.bucket,
-			Key: key,
-			Body: audioBuf,
-			ContentType: "audio/mpeg",
-			CacheControl: "public, max-age=31536000, immutable",
-		}),
-	);
-
-	const publicBase = storageConfig.publicBase.trim().replace(/\/+$/, "");
-	const url = publicBase ? `${publicBase}/${key}` : `/${key}`;
+	const { url, key } = await storeGeneratedAudio(mediaTarget, userId, audioBuf);
 
 	return {
 		url,
@@ -658,8 +670,7 @@ export async function generateMusicToStorage(
 
 	const relay = readNewApiRelayConfig(c);
 	if (!relay) throw new Error("NEW_API_INTERNAL_BASE_URL / NEW_API_INTERNAL_TOKEN 未配置");
-	const storageConfig = resolveObjectStorageConfig(c.env);
-	if (!storageConfig) throw new Error("Object storage is not configured");
+	const mediaTarget = requirePublicMediaTarget(c);
 
 	const catalogModel = await requireSelectableAudioModel(c, input.model, "music");
 	const model = catalogModel.requestModelKey;
@@ -727,22 +738,9 @@ export async function generateMusicToStorage(
 		await rm(workDir, { recursive: true, force: true }).catch(() => {});
 	}
 
-	const client = createObjectStorageClientFromConfig(storageConfig);
-	const safeUser = userId.replace(/[^a-zA-Z0-9_-]/g, "_");
-	const datePrefix = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-	const key = `gen/audio/${safeUser}/${datePrefix}/${randomUUID()}.mp3`;
-	await client.send(
-		new PutObjectCommand({
-			Bucket: storageConfig.bucket,
-			Key: key,
-			Body: audioBuf,
-			ContentType: "audio/mpeg",
-			CacheControl: "public, max-age=31536000, immutable",
-		}),
-	);
-	const publicBase = storageConfig.publicBase.trim().replace(/\/+$/, "");
+	const { url, key } = await storeGeneratedAudio(mediaTarget, userId, audioBuf);
 	return {
-		url: publicBase ? `${publicBase}/${key}` : `/${key}`,
+		url,
 		key,
 		bytes: audioBuf.byteLength,
 		durationSec,

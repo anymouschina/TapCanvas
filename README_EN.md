@@ -211,7 +211,7 @@ This generates `apps/hono-api/.env` with strong random secrets on first run, bui
 - **Monorepo**: pnpm workspaces (`apps/`, `packages/`)
 - **Web**: Vite + React 18 + TypeScript, Mantine UI, React Flow canvas, Zustand state
 - **API**: NestJS (Node.js) + Hono (route reuse), OpenAPI 3.1 + request validation
-- **Storage**: SQLite (local), S3-compatible optional for asset hosting
+- **Storage**: SQLite (local), S3-compatible optional for asset hosting; without object storage, PixelVault can optionally host the TTS output and reference images that upstream models fetch by URL (`PIXELVAULT_API_KEY`, see `apps/hono-api/.env.example`)
 
 ## Environment
 

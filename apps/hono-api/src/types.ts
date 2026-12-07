@@ -62,6 +62,10 @@ export type WorkerEnv = Record<string, unknown> & {
 	R2_REGION?: string;
 	R2_BUCKET?: string;
 	R2_PUBLIC_BASE_URL?: string;
+	// Optional public media host when object storage is disabled (mutually exclusive with
+	// OBJECT_STORAGE_PROVIDER): TTS/music output and image reference transport.
+	PIXELVAULT_API_KEY?: string;
+	PIXELVAULT_API_BASE_URL?: string;
 	// Browser-reachable backend proxy prefix used by background workers when
 	// object storage is absent, for example http://localhost:18080/assets/local.
 	LOCAL_ASSET_PUBLIC_BASE_URL?: string;
