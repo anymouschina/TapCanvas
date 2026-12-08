@@ -64,6 +64,7 @@ describe("prepareImageReferenceTransport", () => {
 					sourceUrl: "https://cdn.tapcanvas.test/gen/images/frame.png",
 					transportUrl: "https://cdn.tapcanvas.test/gen/images/frame.png",
 					hosted: false,
+					host: "object_storage",
 				}),
 			);
 		} finally {
@@ -140,5 +141,105 @@ describe("prepareImageReferenceTransport", () => {
 				},
 			}),
 		).rejects.toMatchObject({ code: "image_reference_transport_content_type_invalid" });
+	});
+
+	describe("with PixelVault as the public media host", () => {
+		const pixelVaultContext = {
+			env: { PIXELVAULT_API_KEY: "pv_live_test" },
+		} as AppContext;
+
+		it("keeps PixelVault CDN URLs without downloading or uploading", async () => {
+			const fetchMock = vi.fn();
+			const uploadToPixelVault = vi.fn();
+			const result = await prepareImageReferenceTransport({
+				c: pixelVaultContext,
+				userId: "user-1",
+				urls: ["https://img.pixelvault.dev/proj_abc/img_abc.png"],
+				dependencies: {
+					fetch: fetchMock as unknown as typeof fetch,
+					uploadToPixelVault,
+				},
+			});
+
+			expect(result).toEqual([
+				{
+					sourceUrl: "https://img.pixelvault.dev/proj_abc/img_abc.png",
+					transportUrl: "https://img.pixelvault.dev/proj_abc/img_abc.png",
+					hosted: false,
+				},
+			]);
+			expect(fetchMock).not.toHaveBeenCalled();
+			expect(uploadToPixelVault).not.toHaveBeenCalled();
+		});
+
+		it("copies a local reference to PixelVault and transports its public URL", async () => {
+			const uploadToPixelVault = vi.fn().mockResolvedValue({
+				id: "img_new",
+				url: "https://img.pixelvault.dev/proj_abc/img_new.png",
+			});
+			const result = await prepareImageReferenceTransport({
+				c: pixelVaultContext,
+				userId: "user-1",
+				urls: ["http://127.0.0.1:8788/assets/local/frame.png"],
+				dependencies: {
+					fetch: vi.fn().mockResolvedValue(
+						new Response(new Uint8Array([1, 2, 3]), {
+							status: 200,
+							headers: { "content-type": "image/png" },
+						}),
+					),
+					uploadToPixelVault,
+					randomId: () => "new-object-id",
+				},
+			});
+
+			expect(result).toEqual([
+				{
+					sourceUrl: "http://127.0.0.1:8788/assets/local/frame.png",
+					transportUrl: "https://img.pixelvault.dev/proj_abc/img_new.png",
+					hosted: true,
+				},
+			]);
+			expect(uploadToPixelVault).toHaveBeenCalledWith(
+				expect.objectContaining({
+					config: { apiKey: "pv_live_test", apiBaseUrl: "https://api.pixelvault.dev" },
+					bytes: new Uint8Array([1, 2, 3]),
+					contentType: "image/png",
+					filename: "new-object-id.png",
+				}),
+			);
+		});
+
+		it("surfaces a PixelVault upload failure instead of submitting the task", async () => {
+			await expect(
+				prepareImageReferenceTransport({
+					c: pixelVaultContext,
+					userId: "user-1",
+					urls: ["http://127.0.0.1:8788/assets/local/frame.png"],
+					dependencies: {
+						fetch: vi.fn().mockResolvedValue(
+							new Response(new Uint8Array([1]), {
+								status: 200,
+								headers: { "content-type": "image/png" },
+							}),
+						),
+						uploadToPixelVault: vi.fn().mockRejectedValue(new Error("storage_limit_exceeded")),
+					},
+				}),
+			).rejects.toMatchObject({
+				code: "image_reference_transport_upload_failed",
+				details: { reason: "storage_limit_exceeded" },
+			});
+		});
+
+		it("refuses to choose between object storage and PixelVault", async () => {
+			await expect(
+				prepareImageReferenceTransport({
+					c: { env: { ...context.env, PIXELVAULT_API_KEY: "pv_live_test" } } as AppContext,
+					userId: "user-1",
+					urls: ["https://legacy.test/frame.png"],
+				}),
+			).rejects.toThrow("choose exactly one public media host");
+		});
 	});
 });
