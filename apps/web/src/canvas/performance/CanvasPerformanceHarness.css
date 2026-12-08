@@ -29,6 +29,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  max-width: min(76vw, 960px);
   padding: 5px 9px;
   color: var(--mantine-color-text);
   background: color-mix(in srgb, var(--mantine-color-body) 88%, transparent);
@@ -43,13 +44,14 @@
 
 .tc-canvas-performance-harness__metrics {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   color: var(--mantine-color-dimmed);
   font-weight: 500;
-  white-space: nowrap;
 }
 
 .tc-canvas-performance-harness__metric {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -59,11 +61,47 @@
   white-space: normal;
 }
 
-.tc-canvas-performance-harness__run {
+.tc-canvas-performance-harness__controls {
   position: absolute;
   top: 12px;
   right: 12px;
   z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tc-canvas-performance-harness__control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 7px;
+  color: var(--mantine-color-dimmed);
+  background: color-mix(in srgb, var(--mantine-color-body) 88%, transparent);
+  font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tc-canvas-performance-harness__select,
+.tc-canvas-performance-harness__input {
+  height: 22px;
+  padding: 0 5px;
+  color: var(--mantine-color-text);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--mantine-color-text) 18%, transparent);
+  font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tc-canvas-performance-harness__input {
+  width: 64px;
+  height: 30px;
+  background: color-mix(in srgb, var(--mantine-color-body) 88%, transparent);
+  border: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-canvas-performance-harness__run {
   display: grid;
   width: 30px;
   height: 30px;
@@ -75,7 +113,9 @@
   cursor: pointer;
 }
 
-.tc-canvas-performance-harness__run:disabled {
+.tc-canvas-performance-harness__run:disabled,
+.tc-canvas-performance-harness__select:disabled,
+.tc-canvas-performance-harness__input:disabled {
   cursor: default;
   opacity: 0.35;
 }

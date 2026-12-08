@@ -582,23 +582,33 @@ export const TaskNodeSkeleton = React.forwardRef<HTMLDivElement, { id: string; d
                   // Eagerly fit the node to the image's true aspect on load — without waiting for focus.
                   // The shell can't compute a fitted size of its own (it can't write back to RF), so we
                   // hand the measured natural size to the store, which writes data + style + records
-                  // mediaNaturalSize (idempotent, ratio-based). Fixes the "wrong size until focused" jump.
+                  // mediaMeasuredAspect (idempotent, ratio-based). Once recorded for the current primary
+                  // media URL, subsequent LOD/virtualization reloads on zoom skip re-measuring completely.
                   onLoad={(ev) => {
-                    if (readOnly) return
+                    if (readOnly || dataRecord.nodeSizeManual === true) return
                     const img = ev.currentTarget
                     const w = img?.naturalWidth || 0
                     const h = img?.naturalHeight || 0
-                    if (w > 0 && h > 0 && thumbUrl) {
-                      useRFStore.getState().applyMediaNaturalSize(id, {
-                        width: w,
-                        height: h,
-                        url: thumbUrl,
-                        // The shell loaded a width-limited variant. Its aspect
-                        // is authoritative for layout, but its pixel dimensions
-                        // are not the original asset's metadata.
-                        persistDimensions: false,
-                      })
+                    if (!(w > 0 && h > 0 && thumbUrl)) return
+                    const readUrlField = (raw: unknown): string => (
+                      raw && typeof raw === 'object' && !Array.isArray(raw)
+                        ? String((raw as Record<string, unknown>).url || '').trim()
+                        : ''
+                    )
+                    const recordedNaturalUrl = readUrlField(dataRecord.mediaNaturalSize)
+                    const recordedAspectUrl = readUrlField(dataRecord.mediaMeasuredAspect)
+                    if (recordedNaturalUrl === thumbUrl || recordedAspectUrl === thumbUrl) {
+                      return
                     }
+                    useRFStore.getState().applyMediaNaturalSize(id, {
+                      width: w,
+                      height: h,
+                      url: thumbUrl,
+                      // The shell loaded a width-limited variant. Its aspect
+                      // is authoritative for layout, but its pixel dimensions
+                      // are not the original asset's metadata.
+                      persistDimensions: false,
+                    })
                   }}
                   style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover' }}
                 />

@@ -7,7 +7,7 @@ type UseViewportVisibilityOptions = {
 }
 
 type UseViewportVisibilityResult<T extends Element> = {
-  ref: React.RefObject<T | null>
+  ref: React.RefObject<T>
   isVisible: boolean
   hasEverBeenVisible: boolean
 }
@@ -20,10 +20,10 @@ const viewportMotionListeners = new Set<(moving: boolean) => void>()
 const mediaMotionListeners = new Set<(moving: boolean) => void>()
 
 function notifyMediaMotionIfChanged(): void {
-  const nextMediaMoving = canvasViewportMoving || canvasNodeDragging
-  if (nextMediaMoving === canvasMediaMoving) return
-  canvasMediaMoving = nextMediaMoving
-  mediaMotionListeners.forEach((listener) => listener(nextMediaMoving))
+  const next = canvasViewportMoving || canvasNodeDragging
+  if (next === canvasMediaMoving) return
+  canvasMediaMoving = next
+  mediaMotionListeners.forEach((listener) => listener(next))
 }
 
 export function isCanvasViewportMoving(): boolean {
@@ -35,8 +35,7 @@ export function setCanvasViewportMoving(moving: boolean): void {
   canvasViewportMoving = moving
   viewportMotionListeners.forEach((listener) => listener(moving))
   notifyMediaMotionIfChanged()
-  if (moving) return
-  viewportSettledListeners.forEach((listener) => listener())
+  if (!moving) viewportSettledListeners.forEach((listener) => listener())
 }
 
 export function isCanvasMediaMoving(): boolean {
@@ -51,23 +50,17 @@ export function setCanvasNodeDragging(dragging: boolean): void {
 
 export function subscribeCanvasMediaMotion(listener: (moving: boolean) => void): () => void {
   mediaMotionListeners.add(listener)
-  return () => {
-    mediaMotionListeners.delete(listener)
-  }
+  return () => { mediaMotionListeners.delete(listener) }
 }
 
 export function subscribeCanvasViewportMotion(listener: (moving: boolean) => void): () => void {
   viewportMotionListeners.add(listener)
-  return () => {
-    viewportMotionListeners.delete(listener)
-  }
+  return () => { viewportMotionListeners.delete(listener) }
 }
 
 export function subscribeCanvasViewportSettled(listener: () => void): () => void {
   viewportSettledListeners.add(listener)
-  return () => {
-    viewportSettledListeners.delete(listener)
-  }
+  return () => { viewportSettledListeners.delete(listener) }
 }
 
 function parseMarginPx(margin: string): number {
@@ -79,13 +72,82 @@ function isElementInExtendedViewport(el: Element, marginPx: number): boolean {
   try {
     const rect = el.getBoundingClientRect()
     return (
-      rect.bottom > -marginPx &&
-      rect.top < window.innerHeight + marginPx &&
-      rect.right > -marginPx &&
-      rect.left < window.innerWidth + marginPx
+      rect.bottom > -marginPx
+      && rect.top < window.innerHeight + marginPx
+      && rect.right > -marginPx
+      && rect.left < window.innerWidth + marginPx
     )
   } catch {
     return false
+  }
+}
+
+type IntersectionTargetCallback = (entry: IntersectionObserverEntry) => void
+
+type PooledObserverBucket = {
+  ctor: typeof IntersectionObserver
+  observer: IntersectionObserver
+  callbacks: WeakMap<Element, Set<IntersectionTargetCallback>>
+  targetCount: number
+}
+
+const pooledObserversByMargin = new Map<string, PooledObserverBucket>()
+
+function getOrCreatePooledObserver(rootMargin: string): PooledObserverBucket {
+  const existing = pooledObserversByMargin.get(rootMargin)
+  if (existing && existing.ctor === IntersectionObserver) return existing
+  const callbacks = new WeakMap<Element, Set<IntersectionTargetCallback>>()
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (isCanvasViewportMoving()) return
+      const latestByTarget = new Map<Element, IntersectionObserverEntry>()
+      for (const entry of entries) {
+        if (entry?.target) latestByTarget.set(entry.target, entry)
+      }
+      latestByTarget.forEach((entry, target) => {
+        const targetCallbacks = callbacks.get(target)
+        if (targetCallbacks) Array.from(targetCallbacks).forEach((cb) => cb(entry))
+      })
+    },
+    { root: null, rootMargin, threshold: 0 },
+  )
+  const bucket: PooledObserverBucket = { ctor: IntersectionObserver, observer, callbacks, targetCount: 0 }
+  pooledObserversByMargin.set(rootMargin, bucket)
+  return bucket
+}
+
+function observeViewportIntersection(
+  element: Element,
+  rootMargin: string,
+  callback: IntersectionTargetCallback,
+): () => void {
+  const bucket = getOrCreatePooledObserver(rootMargin)
+  let targetCallbacks = bucket.callbacks.get(element)
+  if (!targetCallbacks) {
+    targetCallbacks = new Set<IntersectionTargetCallback>()
+    bucket.callbacks.set(element, targetCallbacks)
+    bucket.targetCount += 1
+    bucket.observer.observe(element)
+  }
+  targetCallbacks.add(callback)
+
+  let active = true
+  return () => {
+    if (!active) return
+    active = false
+    const currentCallbacks = bucket.callbacks.get(element)
+    if (!currentCallbacks) return
+    currentCallbacks.delete(callback)
+    if (currentCallbacks.size > 0) return
+    bucket.callbacks.delete(element)
+    bucket.observer.unobserve(element)
+    bucket.targetCount = Math.max(0, bucket.targetCount - 1)
+    if (bucket.targetCount === 0) {
+      bucket.observer.disconnect()
+      if (pooledObserversByMargin.get(rootMargin) === bucket) {
+        pooledObserversByMargin.delete(rootMargin)
+      }
+    }
   }
 }
 
@@ -96,94 +158,88 @@ export function useViewportVisibility<T extends Element>(
   const rootMargin = options?.rootMargin ?? '240px'
   const freezeOnceVisible = options?.freezeOnceVisible === true
   const ref = React.useRef<T | null>(null)
+  const observedNodeRef = React.useRef<T | null>(null)
+  const measuredNodeRef = React.useRef<T | null>(null)
+  const frozenVisibleRef = React.useRef(false)
+  const [nodeSwapVersion, setNodeSwapVersion] = React.useState(0)
   const [isVisible, setIsVisible] = React.useState(false)
   const [hasEverBeenVisible, setHasEverBeenVisible] = React.useState(false)
+  const isFrozenVisible = freezeOnceVisible && hasEverBeenVisible
 
-  // Synchronously check visibility before first paint so already-visible elements
-  // don't show a blank frame while waiting for the IntersectionObserver callback.
   React.useLayoutEffect(() => {
-    if (!enabled) return
-    // Nodes entering the React Flow viewport during pan/zoom must not force a
-    // synchronous layout read. Their IntersectionObserver result is queued and
-    // applied once the viewport settles.
-    if (isCanvasViewportMoving()) return
     const node = ref.current
-    if (!node) return
-    const marginPx = parseMarginPx(rootMargin)
-    if (isElementInExtendedViewport(node, marginPx)) {
+    if (node !== observedNodeRef.current) {
+      const hadPrevious = observedNodeRef.current !== null
+      observedNodeRef.current = node
+      if (hadPrevious) setNodeSwapVersion((version) => version + 1)
+    }
+    if (!enabled || isCanvasViewportMoving() || !node || (freezeOnceVisible && frozenVisibleRef.current)) return
+    if (measuredNodeRef.current === node) return
+    measuredNodeRef.current = node
+    if (isElementInExtendedViewport(node, parseMarginPx(rootMargin))) {
+      if (freezeOnceVisible) frozenVisibleRef.current = true
       setIsVisible(true)
       setHasEverBeenVisible(true)
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  React.useEffect(() => {
-    if (enabled) return
-    setIsVisible(false)
-    setHasEverBeenVisible(false)
-  }, [enabled])
+  })
 
   React.useEffect(() => {
     if (!enabled) {
+      frozenVisibleRef.current = false
       setIsVisible(false)
+      setHasEverBeenVisible(false)
       return
     }
+    if (isFrozenVisible || (freezeOnceVisible && frozenVisibleRef.current)) return
     const node = ref.current
     if (!node) {
       setIsVisible(false)
       return
     }
     if (typeof IntersectionObserver === 'undefined') {
+      if (freezeOnceVisible) frozenVisibleRef.current = true
       setIsVisible(true)
       setHasEverBeenVisible(true)
       return
     }
-    // Drop IO entries during canvas pan/zoom to avoid per-frame re-renders.
-    // A transformed entry captured mid-move is stale by definition and must not
-    // be replayed after the viewport reaches its final position.
-    const applyEntry = (entry: IntersectionObserverEntry) => {
-      const nextVisible = Boolean(entry.isIntersecting || (entry.intersectionRatio ?? 0) > 0)
-      if (nextVisible) setHasEverBeenVisible(true)
+
+    let unobserve: (() => void) | null = null
+    let unsubscribeSettled: (() => void) | null = null
+    const teardown = () => {
+      unobserve?.()
+      unobserve = null
+      unsubscribeSettled?.()
+      unsubscribeSettled = null
+    }
+
+    const latchVisibility = (nextVisible: boolean) => {
+      if (nextVisible) {
+        if (freezeOnceVisible) {
+          frozenVisibleRef.current = true
+          teardown()
+        }
+        setHasEverBeenVisible(true)
+      }
       setIsVisible(nextVisible)
     }
+
     const applyMeasuredVisibility = () => {
       const el = ref.current
       if (!el) return
-      const marginPx = parseMarginPx(rootMargin)
-      const nextVisible = isElementInExtendedViewport(el, marginPx)
-      if (nextVisible) setHasEverBeenVisible(true)
-      setIsVisible(nextVisible)
+      latchVisibility(isElementInExtendedViewport(el, parseMarginPx(rootMargin)))
     }
 
-    // A virtualized node can commit while the viewport is moving and therefore
-    // skip the layout-effect read above. If the move settles before this passive
-    // effect subscribes, there is no pending IO entry or settled notification to
-    // replay. Measure once at subscription time so that race cannot strand a
-    // visible image on its transparent placeholder. This remains off the
-    // per-frame pan/zoom path: it runs once for each newly mounted image.
-    if (!isCanvasViewportMoving()) applyMeasuredVisibility()
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[entries.length - 1]
-        if (!entry) return
-        if (isCanvasViewportMoving()) return
-        applyEntry(entry)
-      },
-      { root: null, rootMargin, threshold: 0 },
-    )
-    observer.observe(node)
-    const handleViewportSettled = () => {
-      // Always measure the final transformed rect. Replaying an IO entry from
-      // mid-pan can mark a now-visible virtualized node as hidden forever.
+    if (!isCanvasViewportMoving()) {
       applyMeasuredVisibility()
+      if (freezeOnceVisible && frozenVisibleRef.current) return
     }
-    const unsubscribeViewportSettled = subscribeCanvasViewportSettled(handleViewportSettled)
-    return () => {
-      observer.disconnect()
-      unsubscribeViewportSettled()
-    }
-  }, [enabled, freezeOnceVisible, rootMargin])
 
-  return { ref, isVisible: freezeOnceVisible && hasEverBeenVisible ? true : isVisible, hasEverBeenVisible }
+    unobserve = observeViewportIntersection(node, rootMargin, (entry) => {
+      latchVisibility(Boolean(entry.isIntersecting || (entry.intersectionRatio ?? 0) > 0))
+    })
+    unsubscribeSettled = subscribeCanvasViewportSettled(applyMeasuredVisibility)
+    return teardown
+  }, [enabled, freezeOnceVisible, isFrozenVisible, nodeSwapVersion, rootMargin])
+
+  return { ref, isVisible: isFrozenVisible ? true : isVisible, hasEverBeenVisible }
 }

@@ -484,14 +484,17 @@ body {
   /* 移除过渡动画：spotlight 渐变覆盖整个画布，每次 pan 都会引发全屏亮度变化视觉闪烁 */
 }
 
-/* Edge opacity 过渡由 CSS 统一控制，无需 React edgeTransitionReady 状态驱动 */
-.tc-canvas .react-flow__edge .react-flow__edge-path,
-.tc-canvas .react-flow__edge .react-flow__edge-interaction {
-  transition: opacity 160ms ease;
+.tc-canvas .react-flow__edges {
+  contain: layout style;
 }
 
-.tc-canvas[data-heavy-selection='true'] .react-flow__edge-path {
-  transition: none !important;
+/* 禁止对世界坐标 SVG 连线路径做 opacity/filter 过渡动画：
+   几十条跨屏 <path> 同时启动 opacity transition 会在 Blink 触发 kActiveOpacityAnimation
+   合成层裂变，并通过 overlap 迫使上层节点批量重分 GPU 瓦片并在动画结束时二次合并，
+   导致点击节点时整屏重绘闪烁。边高亮/降噪直接同帧切换。 */
+.tc-canvas .react-flow__edge .react-flow__edge-path,
+.tc-canvas .react-flow__edge .react-flow__edge-interaction {
+  transition: none;
 }
 
 /* 视口外节点使用骨架占位，避免 paint 重型内容。
@@ -9885,7 +9888,6 @@ body {
 [data-connecting-active="true"] .react-flow__edge-path { opacity: 0.6 }
 .react-flow__edge-path {
   stroke-width: 2px;
-  transition: opacity 120ms ease, filter 200ms ease;
 }
 .react-flow__connection-path {
   stroke-width: 2px;

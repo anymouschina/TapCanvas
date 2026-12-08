@@ -1192,14 +1192,27 @@ function TaskNodeInner({ id, data, selected, dragging }: NodeProps<TaskNodeType>
     return Number.isFinite(raw) && raw >= 1 ? Math.min(8, Math.floor(raw)) : 1
   })
   // Zustand runs every selector after every store update, including each drag
-  // position frame. Keep the subscribed selector O(1); derive inbound edges
-  // only when the edges collection actually changes. The previous selector
-  // filtered all edges once per mounted TaskNode on every drag frame.
-  const canvasEdges = useRFStore((state) => state.edges)
-  const edgesForCharacters = React.useMemo(
-    () => canvasEdges.filter((edge) => edge.target === id),
-    [canvasEdges, id],
-  )
+  // position frame. Keep the subscribed selector O(1) when `state.edges` is
+  // unchanged, and preserve the previous array reference when an unrelated edge
+  // changes so unaffected TaskNodes do not re-render.
+  const inboundEdgesSelector = React.useMemo(() => {
+    let lastEdges: ReturnType<typeof useRFStore.getState>['edges'] | null = null
+    let lastInbound: ReturnType<typeof useRFStore.getState>['edges'] = []
+    return (state: RFStoreSnapshot) => {
+      if (state.edges === lastEdges) return lastInbound
+      lastEdges = state.edges
+      const nextInbound = state.edges.filter((edge) => edge.target === id)
+      if (
+        nextInbound.length === lastInbound.length
+        && nextInbound.every((edge, index) => edge === lastInbound[index])
+      ) {
+        return lastInbound
+      }
+      lastInbound = nextInbound
+      return lastInbound
+    }
+  }, [id])
+  const edgesForCharacters = useRFStore(inboundEdgesSelector)
   const upstreamVideosDuringDragRef = React.useRef<ComposeVideoSource[]>([])
   const upstreamVideosSelector = React.useMemo(() => {
     let lastNodes: ReturnType<typeof useRFStore.getState>['nodes'] | null = null
@@ -2960,15 +2973,31 @@ function TaskNodeInner({ id, data, selected, dragging }: NodeProps<TaskNodeType>
   const trimmedFirstFrameUrl = veoFirstFrameUrl.trim()
   const trimmedLastFrameUrl = veoLastFrameUrl.trim()
   const firstFrameLocked = Boolean(trimmedFirstFrameUrl)
+  const storyboardImageUpstreamCacheRef = React.useRef<{
+    id: string
+    nodes: ReturnType<typeof useRFStore.getState>['nodes'] | null
+    edges: ReturnType<typeof useRFStore.getState>['edges'] | null
+    value: boolean
+  }>({ id: '', nodes: null, edges: null, value: false })
   const hasStoryboardImageUpstreamForVideo = useRFStore(
     React.useCallback((s) => {
       if (!isVideoNode || resolvedVideoVendor !== 'veo') return false
-      return s.edges.some((edge) => {
+      const cache = storyboardImageUpstreamCacheRef.current
+      if (isCanvasNodeDragActive() && cache.id === id) return cache.value
+      if (cache.id === id && s.nodes === cache.nodes && s.edges === cache.edges) {
+        return cache.value
+      }
+      const next = s.edges.some((edge) => {
         if (edge.target !== id) return false
         const src = s.nodes.find((n) => n.id === edge.source)
-        const sk = String((src?.data as any)?.kind || '').trim()
+        const sk = typeof src?.data?.kind === 'string' ? src.data.kind.trim() : ''
         return sk === 'storyboardImage' || sk === 'novelStoryboard' || sk === 'storyboardShot'
       })
+      cache.id = id
+      cache.nodes = s.nodes
+      cache.edges = s.edges
+      cache.value = next
+      return next
     }, [id, isVideoNode, resolvedVideoVendor]),
   )
   const veoReferenceLimitReached = veoReferenceImages.length >= MAX_VEO_REFERENCE_IMAGES
@@ -4711,12 +4740,27 @@ function TaskNodeInner({ id, data, selected, dragging }: NodeProps<TaskNodeType>
   const showUpstreamReferenceStrip = Boolean(
     useMediaFocusToolbar && (isImageNode || isVideoNode) && isSingleSelectionActive,
   )
+  const upstreamReferenceStripCacheRef = React.useRef<{
+    id: string
+    nodes: ReturnType<typeof useRFStore.getState>['nodes'] | null
+    edges: ReturnType<typeof useRFStore.getState>['edges'] | null
+    serialized: string
+  }>({ id: '', nodes: null, edges: null, serialized: '' })
   const serializedUpstreamReferenceItems = useRFStore(
     React.useCallback((state) => {
       if (!showUpstreamReferenceStrip) return ''
+      const cache = upstreamReferenceStripCacheRef.current
+      if (isCanvasNodeDragActive() && cache.id === id) return cache.serialized
+      if (cache.id === id && state.nodes === cache.nodes && state.edges === cache.edges) {
+        return cache.serialized
+      }
       const items = collectOrderedUpstreamReferenceItems(state.nodes, state.edges, id)
-      if (items.length === 0) return ''
-      return items.map((item) => JSON.stringify(item)).join('\n')
+      const nextSerialized = items.length === 0 ? '' : items.map((item) => JSON.stringify(item)).join('\n')
+      cache.id = id
+      cache.nodes = state.nodes
+      cache.edges = state.edges
+      cache.serialized = nextSerialized
+      return nextSerialized
     }, [id, showUpstreamReferenceStrip]),
   )
   const upstreamReferenceItems = React.useMemo<OrderedUpstreamReferenceItem[]>(() => {
@@ -6931,8 +6975,8 @@ const rewritePromptWithCharacters = React.useCallback(
     const isImgKind = kind === 'image' || kind === 'imageEdit'
     const isVideoKind = kind === 'video'
     if (!isImgKind && !isVideoKind && !hasImageResults) return false
-    return canvasEdges.some((edge) => edge.target === id)
-  }, [canvasEdges, hasImageResults, id, kind])
+    return edgesForCharacters.length > 0
+  }, [edgesForCharacters.length, hasImageResults, kind])
 
   const [imagePresetConfirmKey, setImagePresetConfirmKey] = React.useState<string | null>(null)
   const rf = useReactFlow()

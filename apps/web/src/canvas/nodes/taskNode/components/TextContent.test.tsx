@@ -2,7 +2,7 @@ import React from 'react'
 import { MantineProvider } from '@mantine/core'
 import { act, fireEvent, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { TextContent } from './TextContent'
+import { extractLargeHtmlPreviewText, TextContent, TextContentPreview } from './TextContent'
 import { createLazyTaskNodeComponent } from './createLazyTaskNodeComponent'
 
 function editorProps(editorRef: React.RefObject<HTMLDivElement>) {
@@ -72,5 +72,28 @@ describe('TextContent', () => {
     act(() => editor.blur())
     view.rerender(<MantineProvider><TextContent {...props} html={externalHtml} /></MantineProvider>)
     expect(editor.innerHTML).toBe(externalHtml)
+  })
+
+  it('truncates huge unfocused HTML previews to bounded plain text instead of injecting thousands of DOM nodes', () => {
+    const hugeHtml = Array.from({ length: 300 }, (_, idx) => `<p>第${idx + 1}段：这是一段用于测试大画布文本节点预览截断的长正文内容。</p>`).join('')
+    const preview = extractLargeHtmlPreviewText(hugeHtml, 200)
+    expect(preview.length).toBeLessThanOrEqual(205)
+    expect(preview.endsWith('…')).toBe(true)
+    expect(preview).not.toContain('<p>')
+
+    const { container } = render(
+      <MantineProvider>
+        <TextContentPreview
+          html={hugeHtml}
+          textBackgroundTint="transparent"
+          textColor="#fff"
+          textFontSize={16}
+          textFontWeight={400}
+        />
+      </MantineProvider>,
+    )
+    expect(container.querySelectorAll('p')).toHaveLength(0)
+    expect(container.textContent).toContain('第1段')
+    expect(container.textContent?.trim().endsWith('…')).toBe(true)
   })
 })

@@ -43,8 +43,10 @@ import { getActiveTeamId } from '../ui/team/TeamManagementModal'
 import { runFlowDag } from '../runner/dag'
 import { projectWorkflowMediaAttempts } from './workflowMediaAttemptProjection'
 import { planWorkflowGroupTaskExecution } from './workflowGroupTaskExecution'
-import { syncGenericVideoNodeOnce, syncImageNodeOnce } from '../runner/remoteRunner'
-import { isWorkflowOwnedMediaNodeData } from '../runner/mediaTaskRuntime'
+import {
+  hasPendingManualMediaNodesInList,
+  startPendingMediaPolling,
+} from '../runner/preparedMediaPolling'
 import { useInsertMenuStore } from './insertMenuStore'
 import { getHandleTypeLabel } from './utils/handleLabels'
 import { isCanvasTextInteractionTarget } from './utils/isCanvasTextInteractionTarget'
@@ -68,7 +70,8 @@ import { formatErrorMessage } from './utils/formatErrorMessage'
 import { getPointToRectDistance, isPointInsideRect, screenPathIntersectsRect } from './utils/connectionAutoSnap'
 import { normalizeCanvasNodeChanges } from './utils/normalizeCanvasNodeChanges'
 import { accumulateSelectionChanges } from './utils/accumulateSelectionChanges'
-import { shouldHideEdgesAtZoom } from './utils/extremeZoomEdgeVisibility'
+import { projectCanvasEdges, useCanvasDetailLevel } from './hooks/useCanvasDetailLevel'
+import { viewportMoved, type CanvasViewportSample } from './utils/viewportMotion'
 import { getConnectedNodeIds } from './utils/connectedNodeIds'
 import { computeTidyByCategoryLayout } from './tidyByCategory'
 import { getNodeAbsPosition, getNodeSize } from './utils/nodeBounds'
@@ -91,7 +94,6 @@ import {
 } from '../domain/resource-runtime/hooks/useViewportVisibility'
 import {
   CANVAS_MIN_ZOOM,
-  shouldUseCanvasOverviewLod,
   shouldVirtualizeCanvas,
 } from './canvasPerformancePolicy'
 import type { CanvasPerformanceApi } from './performance/canvasPerformanceApi'
@@ -572,7 +574,6 @@ function CanvasInner({
   const tidyCommitIdleRef = useRef<number | null>(null)
   // paneDragging only fires for mouse-drag pan; onMoveStart/onMoveEnd covers all viewport changes (scroll zoom, pinch, etc.)
   const vpMovingEndTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const edgesHiddenForExtremeZoomRef = useRef(false)
   const isBoxSelecting = useStore((state) => state.userSelectionActive)
   const [stitchingGroupId, setStitchingGroupId] = useState<string | null>(null)
   const [runningGroupId, setRunningGroupId] = useState<string | null>(null)
@@ -700,73 +701,62 @@ function CanvasInner({
       setShowMinimap(false)
     }
   }, [heavyCanvas])
-  const [lodDegraded, setLodDegraded] = useState(false)
-  const lodDegradedRef = useRef(false)
+  const { detail, detailRef, updateZoom, beginMovement, settleMovement } = useCanvasDetailLevel(heavyCanvas)
+  const lodDegraded = detail.overview
   const heavyCanvasRef = useRef(heavyCanvas)
   heavyCanvasRef.current = heavyCanvas
-  // 仅在跨越降级阈值时 setState（避免缩放过程中每帧重渲染所有节点）。
-  const applyLodForZoom = useCallback((zoom: number) => {
-    const next = shouldUseCanvasOverviewLod({
-      heavyCanvas: heavyCanvasRef.current,
-      zoom,
-      currentlyOverview: lodDegradedRef.current,
-    })
-    if (next !== lodDegradedRef.current) {
-      lodDegradedRef.current = next
-      // 跨 LOD 阈值时所有已挂节点(数百个 context 消费者)会一次性重渲染。放进 transition 让
-      // 这次大提交可中断、不阻塞缩放手势帧(实测该重渲染是缩放时 ~166ms 长任务)。
-      // 后台标签页没有手势帧需要保护，低优先级 transition 反而可能长期饥饿，令全量重节点
-      // 一直驻留；后台直接提交，前台才使用可中断 transition。
-      if (document.visibilityState === 'hidden') setLodDegraded(next)
-      else React.startTransition(() => setLodDegraded(next))
+  // 视口真正挪动后才进入“移动中”（挡板 + 暂停非关键媒体任务）。d3-zoom 在手指/鼠标刚按下
+  // 还没移动时就发 start，若此时立刻挂挡板，点按松开时会命中挡板导致选中与按钮点击失效。
+  const moveGestureStartRef = useRef<CanvasViewportSample | null>(null)
+  const enterViewportMoving = useCallback(() => {
+    if (vpMovingEndTimerRef.current) {
+      clearTimeout(vpMovingEndTimerRef.current)
+      vpMovingEndTimerRef.current = null
     }
-  }, [])
-  const applyExtremeZoomEdgeVisibility = useCallback((zoom: number) => {
-    const currentlyHidden = edgesHiddenForExtremeZoomRef.current
-    const shouldHide = shouldHideEdgesAtZoom(zoom, currentlyHidden)
-    if (shouldHide === currentlyHidden) return
-    const edgeLayer = rootRef.current?.querySelector<SVGGElement>('.react-flow__edges')
-    if (!edgeLayer) return
-    edgesHiddenForExtremeZoomRef.current = shouldHide
-    edgeLayer.style.visibility = shouldHide ? 'hidden' : 'visible'
-    edgeLayer.style.pointerEvents = shouldHide ? 'none' : ''
-  }, [])
-  // 缩放过程中实时评估（onMove 每帧触发，但 applyLodForZoom 只在跨阈值时 setState）。
+    beginMovement()
+    viewportMovingRef.current = true
+    rootRef.current?.setAttribute('data-viewport-moving', 'true')
+    setCanvasViewportMoving(true)
+    resourceManager.setViewportMoving(true)
+    setSpotlightVisible(false)
+  }, [setSpotlightVisible, beginMovement])
   const onCanvasMove = useCallback((_evt: MouseEvent | TouchEvent | null, vp: Viewport) => {
-    applyLodForZoom(vp.zoom)
-    applyExtremeZoomEdgeVisibility(vp.zoom)
-  }, [applyExtremeZoomEdgeVisibility, applyLodForZoom])
+    updateZoom(vp.zoom)
+    const start = moveGestureStartRef.current
+    if (start && viewportMoved(start, vp)) {
+      moveGestureStartRef.current = null
+      enterViewportMoving()
+    }
+  }, [updateZoom, enterViewportMoving])
   // 节点/连线数量变化跨越「重」阈值时，用当前缩放重新评估。
   useEffect(() => {
-    applyLodForZoom(rf.getViewport?.().zoom ?? 1)
-  }, [heavyCanvas, applyLodForZoom, rf])
+    updateZoom(rf.getViewport?.().zoom ?? 1)
+  }, [heavyCanvas, updateZoom, rf])
 
   // dev 性能面板的数据源：面板按 500ms 轮询，全部读 ref/store 快照，不新增订阅
   const getPerfStats = useCallback(() => {
     const s = useRFStore.getState()
     return {
       zoom: rf.getViewport?.().zoom ?? 1,
-      lodDegraded: lodDegradedRef.current,
+      lodDegraded: detailRef.current.overview,
       heavyCanvas: heavyCanvasRef.current,
       nodeCount: s.nodes.length,
       edgeCount: s.edges.length,
       virtualized: heavyCanvasRef.current,
     }
-  }, [rf])
+  }, [rf, detailRef])
 
   const onCanvasMoveStart = useCallback(() => {
-    if (vpMovingEndTimerRef.current) {
-      clearTimeout(vpMovingEndTimerRef.current)
-      vpMovingEndTimerRef.current = null
-    }
-    viewportMovingRef.current = true
-    rootRef.current?.setAttribute('data-viewport-moving', 'true')
-    setCanvasViewportMoving(true)
-    resourceManager.setViewportMoving(true)
-    setSpotlightVisible(false)
-  }, [setSpotlightVisible])
+    const [x, y, zoom] = reactFlowStore.getState().transform
+    moveGestureStartRef.current = { x, y, zoom }
+  }, [reactFlowStore])
 
   const onCanvasMoveEnd = useCallback((_evt: MouseEvent | TouchEvent | null, vp: Viewport) => {
+    const neverMoved = moveGestureStartRef.current !== null
+    moveGestureStartRef.current = null
+    // 点按：视口没挪过，没进“移动中”，直接返回不走收尾。
+    if (neverMoved && !viewportMovingRef.current) return
+    updateZoom(vp.zoom)
     setCanvasViewport(vp)
     resourceManager.setViewportZoom(vp.zoom)
     setSpotlightVisible(true)
@@ -774,6 +764,7 @@ function CanvasInner({
       viewportMovingRef.current = false
       rootRef.current?.setAttribute('data-viewport-moving', 'false')
       resourceManager.setViewportMoving(false)
+      settleMovement()
       // Correctness-critical resource visibility must settle independently of
       // the next paint. Chromium can throttle or postpone requestAnimationFrame
       // while the tab is occluded or its compositor is under pressure; keeping
@@ -785,7 +776,7 @@ function CanvasInner({
         if (lastPointer) queueSpotlightPosition(lastPointer.x, lastPointer.y)
       })
     }, 200)
-  }, [setCanvasViewport, queueSpotlightPosition, setSpotlightVisible])
+  }, [updateZoom, setCanvasViewport, queueSpotlightPosition, setSpotlightVisible, settleMovement])
 
   useEffect(() => () => {
     if (spotlightFrameRef.current !== null) {
@@ -1148,55 +1139,19 @@ function CanvasInner({
     }
   }, [deriveLabelFromFileName, viewOnly])
 
-  // 页面刷新恢复：图像节点（imageTaskId）由下方的定时 tick 通过 syncImageNodeOnce 接管，无需单独注册
+  // 页面刷新恢复：图像/视频手动任务仅在存在待完成节点时启动低并发轮转对账，空闲画布零轮询
+  const hasPendingManualMediaNodes = useRFStore((state) => hasPendingManualMediaNodesInList(state.nodes))
 
   useEffect(() => {
     if (!authToken) return
     if (viewOnly) return
+    if (!hasPendingManualMediaNodes) return
 
-    const tick = () => {
-      const state = useRFStore.getState()
-      const list = (state.nodes || []) as any[]
-      for (const n of list) {
-        const data: any = n?.data || {}
-        const kind = String(data.kind || '')
-        const status = String(data.status || '')
-        if (status !== 'running' && status !== 'queued') continue
-
-        // Workflow-created media is owned by the durable execution reconciler.
-        // The generic browser poller is only for manually submitted media nodes.
-        if (isWorkflowOwnedMediaNodeData(data)) continue
-
-        const nodeId = String(n.id || '')
-        if (!nodeId) continue
-
-        if (kind === 'video') {
-          const taskId = typeof data.videoTaskId === 'string' ? data.videoTaskId.trim() : ''
-          if (!taskId) continue
-
-          if (soraSyncingRef.current.has(nodeId)) continue
-          soraSyncingRef.current.add(nodeId)
-          void syncGenericVideoNodeOnce(nodeId, useRFStore.getState).finally(() => {
-            soraSyncingRef.current.delete(nodeId)
-          })
-          continue
-        }
-
-        const imageTaskId = typeof data.imageTaskId === 'string' ? data.imageTaskId.trim() : ''
-        if (imageTaskId) {
-          if (imageSyncingRef.current.has(nodeId)) continue
-          imageSyncingRef.current.add(nodeId)
-          void syncImageNodeOnce(nodeId, useRFStore.getState).finally(() => {
-            imageSyncingRef.current.delete(nodeId)
-          })
-        }
-      }
-    }
-
-    tick()
-    const t = window.setInterval(tick, 4000)
-    return () => window.clearInterval(t)
-  }, [authToken, viewOnly])
+    return startPendingMediaPolling({
+      videoSyncing: soraSyncingRef.current,
+      imageSyncing: imageSyncingRef.current,
+    })
+  }, [authToken, hasPendingManualMediaNodes, viewOnly])
 
   useEffect(() => {
     // initial: no local restore, rely on explicit load from server via UI
@@ -1300,10 +1255,9 @@ function CanvasInner({
       // 程序化缩放(首屏 fitView/默认退档)必须同步重评 LOD——否则深链/恢复到 <0.35 的
       // 缩略视口时 lodDegraded 停在 false，整章视频节点全挂 <video> 解码器压垮主线程。
       // onMove 只在用户手动平移/缩放时触发，覆盖不到这条程序化路径。
-      applyLodForZoom(vp?.zoom ?? targetZoom)
-      applyExtremeZoomEdgeVisibility(vp?.zoom ?? targetZoom)
+      updateZoom(vp?.zoom ?? targetZoom)
     })
-  }, [rf, setCanvasViewport, applyExtremeZoomEdgeVisibility, applyLodForZoom])
+  }, [rf, setCanvasViewport, updateZoom])
 
   // 初载遮罩（对齐 Neowow workflow-loading）：盖住首屏挂载/fitView/首批解码的抖动，
   // 就绪或 2.5s 兜底后 0.4s 淡出。只跑一次（章节切换走 __tcReframeForChapter 不重放）。
@@ -1362,11 +1316,11 @@ function CanvasInner({
     setCanvasViewport(restoreViewport)
     // 恢复持久化视口同样是程序化缩放：立刻按恢复后的 zoom 重评 LOD，避免恢复到低缩放时
     // 视频节点全量挂载解码器（见 applyDefaultZoom 处同因）。
-    applyLodForZoom(restoreViewport.zoom)
+    updateZoom(restoreViewport.zoom)
     setRestoreViewport(null)
     restoreAppliedRef.current = true
     initialFitAppliedRef.current = true
-  }, [restoreViewport, rf, setCanvasViewport, setRestoreViewport, applyLodForZoom])
+  }, [restoreViewport, rf, setCanvasViewport, setRestoreViewport, updateZoom])
 
   // Backward-compat: some persisted canvases may include `dragHandle` on nodes, which restricts
   // dragging to a selector and can make nodes appear "undraggable". Strip it on mount.
@@ -4062,7 +4016,7 @@ function CanvasInner({
       <EdgeInteractionContext.Provider value={edgeInteractionContextValue}>
       <ReactFlow className="tc-canvas__flow"
         nodes={styledViewNodes}
-        edges={viewEdges}
+        edges={projectCanvasEdges(viewEdges, detail.edgesSuspended)}
         onNodesChange={viewOnly ? undefined : handleNodesChange}
         onEdgesChange={viewOnly ? undefined : onEdgesChange}
         onConnect={viewOnly ? undefined : handleConnect}

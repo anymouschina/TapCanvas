@@ -226,7 +226,6 @@ button {
 }
 :root[data-mantine-color-scheme="dark"] .react-flow__edge-path {
   opacity: 0.9;
-  transition: opacity 0.12s ease;
 }
 :root[data-mantine-color-scheme="dark"] .react-flow__edge:hover .react-flow__edge-path {
   opacity: 1;

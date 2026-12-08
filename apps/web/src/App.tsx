@@ -1429,7 +1429,7 @@ function CanvasApp({
   // 编辑时 isDirty 不会再变化，旧的“依赖 isDirty 的 effect”会因此漏掉下一轮保存。
   React.useEffect(() => {
     const scheduler = createCanvasAutosaveScheduler<number>({
-      delayMs: 800,
+      delayMs: 2500,
       eligibility: (session) => {
         if (!canvasAppMountedRef.current || canvasSessionEpochRef.current !== session) return 'session_changed'
         if (isHydratingProjectFlowRef.current) return 'hydrating'

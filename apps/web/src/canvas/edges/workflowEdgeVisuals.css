@@ -1,7 +1,4 @@
-.typed-edge-path--workflow,
-.orth-typed-edge-path--workflow {
-  transition: stroke 140ms ease, stroke-width 140ms ease, opacity 140ms ease;
-}
+/* 不对 SVG 连线路径启用 opacity/stroke 过渡，避免点击切换节点时触发合成层裂变闪烁 */
 
 .orth-typed-edge-path--reference {
   filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 46%, transparent));

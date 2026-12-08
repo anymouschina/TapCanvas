@@ -38,23 +38,44 @@ export function rebuildResourceRuntimeDiagnostics(
   entries: Record<string, ImageResourceEntry>,
   previous: ResourceRuntimeDiagnostics,
 ): ResourceRuntimeDiagnostics {
-  const failureByPhase = Object.values(entries).reduce<ResourceRuntimeDiagnostics['failureByPhase']>((acc, entry) => {
-    const phase = entry.lastFailure?.phase
-    if (!phase) return acc
-    acc[phase] += 1
-    return acc
-  }, {
+  const failureByPhase: ResourceRuntimeDiagnostics['failureByPhase'] = {
     fetch: 0,
     decode: 0,
     attach: 0,
     release: 0,
-  })
+  }
+  let readyObjectUrlCount = 0
+  let readyBitmapCount = 0
+  let totalEstimatedBytes = 0
+  let failureCount = 0
+
+  for (const key in entries) {
+    const entry = entries[key]
+    if (!entry) continue
+    const phase = entry.lastFailure?.phase
+    if (phase) {
+      failureByPhase[phase] += 1
+      failureCount += 1
+    }
+    if (entry.state === 'ready' && entry.decoded) {
+      if (entry.decoded.objectUrl) readyObjectUrlCount += 1
+      if (entry.decoded.imageBitmap) readyBitmapCount += 1
+    }
+    if (
+      typeof entry.estimatedBytes === 'number'
+      && Number.isFinite(entry.estimatedBytes)
+      && entry.estimatedBytes > 0
+    ) {
+      totalEstimatedBytes += entry.estimatedBytes
+    }
+  }
+
   return {
     ...previous,
-    readyObjectUrlCount: countReadyObjectUrls(entries),
-    readyBitmapCount: countReadyBitmaps(entries),
-    totalEstimatedBytes: sumEstimatedBytes(entries),
-    failureCount: Object.values(failureByPhase).reduce((total, current) => total + current, 0),
+    readyObjectUrlCount,
+    readyBitmapCount,
+    totalEstimatedBytes,
+    failureCount,
     failureByPhase,
   }
 }

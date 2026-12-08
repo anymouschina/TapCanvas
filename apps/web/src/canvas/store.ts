@@ -1,6 +1,6 @@
 import { updateLocalCanvasDeletions, updateDetachedExecutions } from "./persistence/canvasMembership"
 import { createWithEqualityFn } from 'zustand/traditional'
-import type { Edge, Node, OnConnect, OnEdgesChange, OnNodesChange, Connection } from '@xyflow/react'
+import type { Edge, Node, NodeDimensionChange, OnConnect, OnEdgesChange, OnNodesChange, Connection } from '@xyflow/react'
 import { addEdge, applyEdgeChanges, applyNodeChanges } from '@xyflow/react'
 import { runNodeMock } from '../runner/mockRunner'
 import { runNodeDagToTarget, WorkflowMediaRecoveryPendingError } from '../runner/dag'
@@ -969,14 +969,16 @@ function normalizeNodeParentId(node: Node): Node {
   return resolved ? ({ ...rest, parentId: resolved } as Node) : (rest as Node)
 }
 
-function stripNodePositionInternals(node: Node): Node {
-  const {
-    positionAbsolute: _positionAbsolute,
-    dragging: _dragging,
-    resizing: _resizing,
-    ...rest
-  } = (node as any) || {}
-  return rest as Node
+export function stripNodePositionInternals(node: Node): Node {
+  if (!node || typeof node !== 'object') return node
+  if (!('positionAbsolute' in node) && !('dragging' in node) && !('resizing' in node)) {
+    return node
+  }
+  const rest: Record<string, unknown> = { ...(node as unknown as Record<string, unknown>) }
+  delete rest.positionAbsolute
+  delete rest.dragging
+  delete rest.resizing
+  return rest as unknown as Node
 }
 
 function ensureParentFirstOrder(nodes: Node[]): Node[] {
@@ -2061,6 +2063,100 @@ function scheduleMediaNaturalSizeFlush(flush: (patches: readonly PendingMediaNat
   cancelScheduledMediaNaturalSizeFlush = () => clearTimeout(timeoutId)
 }
 
+function buildMediaNodeDimensionDataPatch(
+  rawData: Record<string, unknown> | null,
+  nextWidth: number,
+  nextHeight: number,
+): Record<string, unknown> | null {
+  const kind = typeof rawData?.kind === 'string' ? rawData.kind : ''
+  const coreType = getTaskNodeCoreType(kind)
+  if (coreType !== 'image' && coreType !== 'video' && coreType !== 'storyboard') return null
+
+  const roundedWidth = Number.isFinite(nextWidth) && nextWidth > 0 ? Math.round(nextWidth) : undefined
+  const roundedHeight = Number.isFinite(nextHeight) && nextHeight > 0 ? Math.round(nextHeight) : undefined
+  const widthChanged = roundedWidth !== undefined && rawData?.nodeWidth !== roundedWidth
+  const heightChanged = roundedHeight !== undefined && rawData?.nodeHeight !== roundedHeight
+  if (!widthChanged && !heightChanged) return null
+
+  return {
+    ...rawData,
+    ...(roundedWidth !== undefined ? { nodeWidth: roundedWidth } : null),
+    ...(roundedHeight !== undefined ? { nodeHeight: roundedHeight } : null),
+  }
+}
+
+function applyMeasuredDimensionToNode(node: Node, change: NodeDimensionChange): Node {
+  if (change.dimensions === undefined) return node
+
+  const nextWidth = change.dimensions.width
+  const nextHeight = change.dimensions.height
+  const measuredUnchanged =
+    node.measured?.width === nextWidth
+    && node.measured?.height === nextHeight
+
+  const setWidth = change.setAttributes === true || change.setAttributes === 'width'
+  const setHeight = change.setAttributes === true || change.setAttributes === 'height'
+  const widthAttrChanged = setWidth && node.width !== nextWidth
+  const heightAttrChanged = setHeight && node.height !== nextHeight
+
+  const rawData =
+    node.data && typeof node.data === 'object'
+      ? (node.data as Record<string, unknown>)
+      : null
+  const nextMediaData = buildMediaNodeDimensionDataPatch(rawData, nextWidth, nextHeight)
+
+  if (measuredUnchanged && !widthAttrChanged && !heightAttrChanged && nextMediaData === null) {
+    return node
+  }
+
+  return {
+    ...node,
+    ...(measuredUnchanged ? null : { measured: { ...change.dimensions } }),
+    ...(widthAttrChanged ? { width: nextWidth } : null),
+    ...(heightAttrChanged ? { height: nextHeight } : null),
+    ...(nextMediaData !== null ? { data: nextMediaData } : null),
+  }
+}
+
+function tryApplyMeasuredDimensionsFastPath(nodes: Node[], changes: Parameters<OnNodesChange>[0]): Node[] | null {
+  if (changes.length === 0) return null
+  const dimChangesById = new Map<string, NodeDimensionChange>()
+  for (const change of changes) {
+    if (!change || change.type !== 'dimensions' || typeof change.resizing === 'boolean') {
+      return null
+    }
+    if (typeof change.id === 'string') {
+      dimChangesById.set(change.id, change)
+    }
+  }
+  let changed = false
+  const nextNodes = nodes.map((node) => {
+    const change = dimChangesById.get(node.id)
+    if (!change) return node
+    const updated = applyMeasuredDimensionToNode(node, change)
+    if (updated !== node) changed = true
+    return updated
+  })
+  return changed ? nextNodes : nodes
+}
+
+function tryApplySelectionOnlyFastPath(nodes: Node[], changes: Parameters<OnNodesChange>[0]): Node[] | null {
+  if (changes.length === 0) return null
+  const desired = new Map<string, boolean>()
+  for (const change of changes as ReadonlyArray<{ type?: unknown; id?: unknown; selected?: unknown }>) {
+    if (!change || typeof change !== 'object' || change.type !== 'select') return null
+    if (typeof change.id === 'string') desired.set(change.id, Boolean(change.selected))
+  }
+  let changed = false
+  const nextNodes = nodes.map((node) => {
+    const next = desired.get(node.id)
+    if (next === undefined || Boolean(node.selected) === next) return node
+    changed = true
+    return { ...node, selected: next }
+  })
+  return changed ? nextNodes : nodes
+}
+
 export const useRFStore = createWithEqualityFn<RFState>((set, get) => ({
   nodes: [],
   edges: [],
@@ -2081,35 +2177,23 @@ export const useRFStore = createWithEqualityFn<RFState>((set, get) => ({
   onNodesChange: (changes) => set((s) => {
     // Pure-selection fast path. Selecting a node used to fall through the full pipeline below —
     // applyNodeChanges + a per-node stripNodePositionInternals map + two ensureParentFirstOrder
-    // passes + a history snapshot — which replaced EVERY node object's identity. That made one click
-    // cost an O(N) graph rebuild, a full React Flow reconcile, a re-run of the whole styling/
-    // virtualization memo chain, and (because the autosave subscription just compares `state.nodes`
-    // by reference) a debounced whole-graph JSON.stringify + PUT + IndexedDB snapshot. None of that
+    // passes + a history snapshot — which replaced EVERY node object's identity. None of that
     // is warranted by a selection: selection isn't persisted, isn't undoable, and can't affect
     // parent ordering or edge validity. Here we touch only the nodes whose `selected` actually
     // flipped and keep every other node's reference intact.
-    let selectionOnly = changes.length > 0
-    for (const change of changes as { type?: unknown }[]) {
-      if (!change || typeof change !== 'object' || change.type !== 'select') {
-        selectionOnly = false
-        break
-      }
+    const selectionFastPathNodes = tryApplySelectionOnlyFastPath(s.nodes, changes)
+    if (selectionFastPathNodes !== null) {
+      return selectionFastPathNodes === s.nodes ? s : { nodes: selectionFastPathNodes }
     }
-    if (selectionOnly) {
-      const desired = new Map<string, boolean>()
-      for (const change of changes as { id?: unknown; selected?: unknown }[]) {
-        if (typeof change.id === 'string') desired.set(change.id, Boolean(change.selected))
-      }
-      let changed = false
-      const nextNodes = s.nodes.map((node) => {
-        const next = desired.get(node.id)
-        if (next === undefined || Boolean(node.selected) === next) return node
-        changed = true
-        return { ...node, selected: next }
-      })
-      // No-op selection (React Flow re-asserting current state): keep the array reference so the
-      // autosave subscription and every downstream memo see "nothing changed".
-      return changed ? { nodes: nextNodes } : {}
+
+    // Pure measurement-driven dimensions fast path (ResizeObserver updates when virtualized nodes
+    // mount/scroll into view). Explicit user resizes from NodeResizer carry a boolean `resizing`
+    // flag and fall through to the full pipeline (group child scaling + undo history).
+    // ResizeObserver measurements never alter parent ordering or edge validity and must not push
+    // undo snapshots, wipe historyFuture, or clone untouched nodes.
+    const measuredFastPathNodes = tryApplyMeasuredDimensionsFastPath(s.nodes, changes)
+    if (measuredFastPathNodes !== null) {
+      return measuredFastPathNodes === s.nodes ? s : { nodes: measuredFastPathNodes }
     }
 
     const dimChanges = new Map<string, { width?: number; height?: number }>()
@@ -2282,7 +2366,9 @@ export const useRFStore = createWithEqualityFn<RFState>((set, get) => ({
 	    const updatedBeforeSanitize = shouldAutoFitGroups
 	      ? autoFitGroupNodes(updatedAfterMembershipLayout).map(enforceNodeSelectability)
 	      : updatedAfterMembershipLayout
-	    const updated = ensureParentFirstOrder(updatedBeforeSanitize.map(stripNodePositionInternals))
+	    // updatedBeforeSanitize is already parent-first ordered above; stripping position
+	    // internals never changes parent relationships or array order.
+	    const updated = updatedBeforeSanitize.map(stripNodePositionInternals)
 
 	    const userMovedUpdate: { userMovedNodeIds?: Set<string> } =
 	      hasDragStop && dragStopNodeIds.size > 0
@@ -2954,18 +3040,27 @@ export const useRFStore = createWithEqualityFn<RFState>((set, get) => ({
             const curW = clampVisualDimension(data.nodeWidth, defaults.minWidth, defaults.maxWidth, defaults.width)
             const curH = clampVisualDimension(data.nodeHeight, defaults.minHeight, defaults.maxHeight, defaults.height)
             const fitted = fitVisualSizeToNatural(curW, curH, patch.width, patch.height, defaults)
-            const mediaNaturalSize = data.mediaNaturalSize
-            const recordedUrl = mediaNaturalSize && typeof mediaNaturalSize === 'object' && !Array.isArray(mediaNaturalSize)
-              ? String((mediaNaturalSize as Record<string, unknown>).url || '').trim()
-              : ''
+            const readRecordedUrl = (raw: unknown): string => (
+              raw && typeof raw === 'object' && !Array.isArray(raw)
+                ? String((raw as Record<string, unknown>).url || '').trim()
+                : ''
+            )
+            const recordedNaturalUrl = readRecordedUrl(data.mediaNaturalSize)
+            const recordedAspectUrl = readRecordedUrl(data.mediaMeasuredAspect)
+            // Once full-resolution natural dimensions are recorded for this URL, a width-limited
+            // shell variant (persistDimensions: false) must never override or jitter node geometry
+            // on zoom/LOD switches.
+            if (!patch.persistDimensions && recordedNaturalUrl === patch.url) return node
             // Ratio-based idempotency: a recorded measurement for THIS url + correct geometry means done.
             // Don't compare exact pixels — CDN and original variants can differ while sharing an aspect.
-            const alreadyRecorded = recordedUrl === patch.url
+            const alreadyRecorded = patch.persistDimensions
+              ? recordedNaturalUrl === patch.url
+              : recordedAspectUrl === patch.url
             const sizeUnchanged = Math.abs(fitted.width - curW) <= 1 && Math.abs(fitted.height - curH) <= 1
-            if (sizeUnchanged && (!patch.persistDimensions || alreadyRecorded)) return node
+            if (sizeUnchanged && alreadyRecorded) return node
             changed = true
             if (!sizeUnchanged && node.parentId) refitParentIds.add(node.parentId)
-            const mediaNaturalSizePatch = patch.persistDimensions
+            const measurementPatch = patch.persistDimensions
               ? {
                   mediaNaturalSize: {
                     width: Math.round(patch.width),
@@ -2973,14 +3068,20 @@ export const useRFStore = createWithEqualityFn<RFState>((set, get) => ({
                     url: patch.url,
                   },
                 }
-              : {}
+              : {
+                  mediaMeasuredAspect: {
+                    width: Math.round(patch.width),
+                    height: Math.round(patch.height),
+                    url: patch.url,
+                  },
+                }
             return {
               ...node,
               data: {
                 ...data,
                 nodeWidth: fitted.width,
                 nodeHeight: fitted.height,
-                ...mediaNaturalSizePatch,
+                ...measurementPatch,
               },
               style: {
                 ...(node.style as Record<string, unknown> | undefined),

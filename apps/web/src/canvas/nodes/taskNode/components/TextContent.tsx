@@ -112,6 +112,27 @@ function TextContent({
   )
 }
 
+const LARGE_HTML_PREVIEW_THRESHOLD = 4000
+const LARGE_HTML_PREVIEW_SCAN_LIMIT = 24000
+const LARGE_HTML_PREVIEW_TEXT_LIMIT = 1600
+
+export function extractLargeHtmlPreviewText(html: string, maxChars = LARGE_HTML_PREVIEW_TEXT_LIMIT): string {
+  const sample = html.length > LARGE_HTML_PREVIEW_SCAN_LIMIT ? html.slice(0, LARGE_HTML_PREVIEW_SCAN_LIMIT) : html
+  const plain = sample
+    .replace(/<(?:br\s*\/?|\/(?:p|div|li|h[1-6]|blockquote|tr))>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  if (plain.length <= maxChars && html.length <= LARGE_HTML_PREVIEW_SCAN_LIMIT) return plain
+  return `${plain.slice(0, maxChars).trimEnd()}\n…`
+}
+
 function TextContentPreview({
   html,
   textBackgroundTint,
@@ -119,17 +140,31 @@ function TextContentPreview({
   textFontSize,
   textFontWeight,
 }: TextContentPreviewProps) {
+  const isLargeHtml = html.length > LARGE_HTML_PREVIEW_THRESHOLD
+  const largePreviewText = React.useMemo(
+    () => (isLargeHtml ? extractLargeHtmlPreviewText(html) : ''),
+    [html, isLargeHtml],
+  )
   return (
     <PanelCard
       className="tc-task-node__text-editor-panel tc-task-node__text-editor-panel--preview nowheel"
       padding="compact"
       style={textContentPanelStyle(textBackgroundTint)}
     >
-      <div
-        className="tc-task-node__text-editor-input tc-task-node__text-editor-input--readonly"
-        style={textContentBodyStyle(textColor, textFontSize, textFontWeight)}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      {isLargeHtml ? (
+        <div
+          className="tc-task-node__text-editor-input tc-task-node__text-editor-input--readonly"
+          style={textContentBodyStyle(textColor, textFontSize, textFontWeight)}
+        >
+          {largePreviewText}
+        </div>
+      ) : (
+        <div
+          className="tc-task-node__text-editor-input tc-task-node__text-editor-input--readonly"
+          style={textContentBodyStyle(textColor, textFontSize, textFontWeight)}
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      )}
     </PanelCard>
   )
 }
