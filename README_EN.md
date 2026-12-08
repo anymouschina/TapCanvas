@@ -1,18 +1,39 @@
 <p align="center">
-  <img src="assets/logo.png" alt="TapCanvas Logo" width="1000" />
+  <img src="./apps/web/public/tapcanvas-app-icon.svg" width="128" alt="TapCanvas" />
 </p>
 
-<h1 align="center">TapCanvas</h1>
+<p align="center">
+  Agent-native infinite canvas for AI film, anime drama, multimodal production, and autonomous delivery
+</p>
 
 <p align="center">
   <a href="https://github.com/anymouschina/TapCanvas/stargazers"><img src="https://img.shields.io/github/stars/anymouschina/TapCanvas?style=flat-square" alt="GitHub Stars" /></a>
   <a href="https://atomgit.com/gcw_PzejWSbY/TapCanvas" target="_blank" rel="noopener noreferrer"><img src="https://atomgit.com/gcw_PzejWSbY/TapCanvas/star/badge.svg" alt="AtomGit Star" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript strict" />
+  <img src="https://img.shields.io/badge/pnpm-10.8.1-f69220?style=flat-square&logo=pnpm&logoColor=white" alt="pnpm 10.8.1" />
 </p>
 
-TapCanvas is a multi-model AI content creation platform built around a visual canvas: orchestrate text, image, video and other generation workflows in one place, with fast iteration across multi-step creative pipelines.
+<p align="center">
+  <a href="https://lluban.cn/">Try Online (TapCanvas Pro)</a> ·
+  <a href="https://lluban.cn/download/">Download Desktop (Win / macOS)</a> ·
+  <a href="https://lluban.cn/about/">Watch 60s Promo Video</a> ·
+  <a href="./README.md">中文</a>
+</p>
 
-**Language:** [中文](README.md) | English
+# TapCanvas
+
+TapCanvas is an **Agent-native infinite canvas workspace** for multimodal content creation and end-to-end production. It brings prompts, novel chapters, character & scene assets, storyboards, voiceover, video generation, and final film assembly into one traceable workflow where Agents inspect real project state, invoke Skills and tools, and deliver verifiable results.
+
+In the commercial **TapCanvas Pro ([lluban.cn](https://lluban.cn/))**, the native Desktop App (Windows x64 & macOS Apple Silicon) extends the cloud canvas into local productivity: connect your own Claude Code / OpenAI Codex subscriptions directly, bridge personal external membership compute into the canvas with **0 platform credits** via AI Compute Hub, run **17 verifiable end-to-end local SOP engines** (from playable games with real playtest verification to character-locked cinematic films), and orchestrate multi-platform publishing with real-time waveform tracking in AI Revenue Studio.
+
+> **Edition Boundary:** This repository is **TapCanvas Community Edition (MIT)** — self-hosted infinite canvas, creative pipeline, Agent Bridge, and multi-model gateway without SMS auth or online billing (configure your own model channels). TapCanvas Pro Online & Desktop ([lluban.cn](https://lluban.cn/)) are separate commercial products with different features, bundled desktop plugins, and terms.
+
+<p align="center">
+  <a href="https://lluban.cn/">
+    <img src="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/workbench-home.png" width="100%" alt="TapCanvas Studio Obsidian main workbench: chat entry, quick creation workflows, and workspace" />
+  </a>
+</p>
 
 ## Sponsors & Support
 
@@ -28,19 +49,40 @@ Thanks to [即刻AI](https://magic666.top/register?aff=rgj2) for sponsoring TapC
 
 > Sponsors have no say in code or roadmap decisions. The links above are referral links; registration and usage are governed by the platform's own terms.
 
-## Demo: From Novel Chapters to Video
+## Product Promo Video: TapCanvas Pro Desktop & Infinite Canvas (60s)
 
-Bring chapters, characters, scenes, storyboards and video generation together on one canvas. This demo from the About page uses real canvases from two chapters to show how character and scene assets can be reused across chapters, how alternate appearances and states such as injuries are managed separately, and how the one-click video workflow connects chapter content to video production.
+**Turn your computer into an AI super-workbench that creates and delivers 24/7.**
+
+Built entirely from real product footage and real deliverables, this 60-second showcase walks through the complete workflow: **Chat-first Workbench → Infinite Node Canvas → Local Subscription Direct Connect (Claude Code / OpenAI Codex) & 0-Platform-Credit External Compute Hub → 17 Verifiable Delivery Engines (Playable Games & Cinematic Films) → Multi-Platform Automated Publishing with Live Waveform Tracking**.
 
 <p align="center">
   <a href="https://lluban.cn/about/">
-    <img src="https://tanvas-ai.tos-cn-guangzhou.volces.com/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261014/0421ccb2-98d9-4489-8ea8-e02990a6e455.png" width="100%" alt="Watch the TapCanvas demo: asset reuse across chapters, character states and the one-click video workflow" />
+    <img src="https://cdn.neospark.cn/new-api/image/0c/0c03bce562005f07a61c6c2e68b311b2cf7a7277049579629e41a48050181167.png" width="100%" alt="Watch the 60s TapCanvas Pro Desktop product promo video (real UI and deliverables)" />
   </a>
 </p>
 
-[▶ Watch the full demo](https://lluban.cn/about/) · [Download the demo (MP4)](https://tanvas-ai.tos-cn-guangzhou.volces.com/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261014/b3e6665f-3940-43e4-b4b7-df2b50872abf.mp4)
+<p align="center">
+  <a href="https://lluban.cn/about/">▶ Watch the 60s Promo Online</a> ·
+  <a href="https://cdn.neospark.cn/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-c69bf9da-60ab-48c7-99cc-ae836c8d9116.mp4">⬇ Watch / Download Promo Video (MP4 · 720p · 58s)</a> ·
+  <a href="https://lluban.cn/download/">🖥️ Download TapCanvas Pro Desktop (Win x64 / macOS Apple Silicon)</a>
+</p>
 
-Recorded in the online edition. For the Community Edition's workflow entry points and required model configuration, see [Current architecture](./README.md#当前架构).
+### Latest UI & Real Deliverables
+
+<table width="100%">
+  <tr>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/8a0bcd80-d5c3-4e74-87a9-1479713d1c9b.png"><img src="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/8a0bcd80-d5c3-4e74-87a9-1479713d1c9b.png" width="100%" alt="TapCanvas infinite node canvas" /></a><br><b>Infinite Node Canvas</b><br>Novels, storyboards, images & video flows</td>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/local-agent-gateway.png"><img src="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/local-agent-gateway.png" width="100%" alt="TapCanvas Pro Desktop local Agent subscription gateway" /></a><br><b>Local Subscriptions (Pro Desktop)</b><br>Connect Claude Code & OpenAI Codex directly</td>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/compute-hub.png"><img src="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/compute-hub.png" width="100%" alt="TapCanvas Pro AI Compute Hub with 0 platform credits" /></a><br><b>AI Compute Hub (Pro Desktop)</b><br>Bridge personal compute with 0 platform credits</td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/revenue-studio.png"><img src="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/revenue-studio.png" width="100%" alt="TapCanvas Pro AI Revenue Studio waveform pipeline" /></a><br><b>AI Revenue Studio (Pro Desktop)</b><br>Multi-platform automation & live waveforms</td>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/63edb2b4-3e2a-4516-8a09-057b13bccf49.png"><img src="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/63edb2b4-3e2a-4516-8a09-057b13bccf49.png" width="100%" alt="Playable game delivered and verified by TapCanvas Pro Desktop" /></a><br><b>Real Delivery · Playable Game</b><br>Built and verified with real playtest input</td>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/98794cee-1e75-4b29-932a-c4c393ff7d3d.jpg"><img src="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/98794cee-1e75-4b29-932a-c4c393ff7d3d.jpg" width="100%" alt="Character-locked cinematic storyboard and film output" /></a><br><b>Real Delivery · Cinematic Film</b><br>Locked characters, storyboards & video</td>
+  </tr>
+</table>
+
+> The promo video and Pro Desktop features above showcase **TapCanvas Pro Online & Desktop**. For the Community Edition's self-hosted workflow entry points and model configuration, see [Current architecture](./README.md#当前架构) and [Quick Start](#quick-start).
 
 ## Changelog
 
@@ -116,16 +158,11 @@ The latest 10 entries are shown below; expand the older updates for more history
 
 ## Core Capabilities
 
-- **Pipeline / canvas views**: Switch between a node canvas for editing dependencies and a creative pipeline for reviewing scripts, characters and scenes, storyboard designs, video clips and final films. Both views use the same project content, assets and execution records.
-- **One-click video entry**: Choose a chapter or source text in the pipeline and submit creative requirements through the text node's production flow. Configure available Agent, image and video model channels and an installed workflow before running. Individual and stage-level generation reuse canvas execution and its prerequisite-asset chain.
-
-## Latest Capabilities
-
-- **Video-to-image reference via frame preview**: drag a frame from the video preview directly onto the canvas to use it as a reference image for image generation.
-
-<p align="center">
-  <img src="assets/video-to-image.jpg" alt="Drag frame to generate reference image" width="1000" />
-</p>
+- **Infinite Canvas**: Orchestrate scripts, character/scene assets, storyboards, images, videos, audio, subtitles, and reusable workflows with strongly typed nodes and edges.
+- **Pipeline / Canvas Views**: Switch between a node canvas for editing dependencies and a creative pipeline for reviewing scripts, characters and scenes, storyboard designs, video clips, and final films. Both views share the same project content, assets, and execution records.
+- **Agent-Native Execution**: `POST /public/agents/chat` routes through the DeepSeek Harness Bridge so Agents handle intent understanding, planning, Skills, subagents, and final delivery verification.
+- **One-Click Video Entry**: Choose a chapter or source text in the pipeline and submit creative requirements through the text node's production flow. Configure available Agent, image, and video model channels and an installed workflow before running.
+- **Multi-Model Gateway**: Text, image, video, and audio models are unified, metered, and dynamically delivered through the Luban API gateway (`apps/new-api`).
 
 ## HeyRoute referral credit
 
@@ -209,21 +246,23 @@ This generates `apps/hono-api/.env` with strong random secrets on first run, bui
 ## Architecture / Tech Stack
 
 - **Monorepo**: pnpm workspaces (`apps/`, `packages/`)
-- **Web**: Vite + React 18 + TypeScript, Mantine UI, React Flow canvas, Zustand state
-- **API**: NestJS (Node.js) + Hono (route reuse), OpenAPI 3.1 + request validation
-- **Storage**: SQLite (local), S3-compatible optional for asset hosting; without object storage, PixelVault can optionally host the TTS output and reference images that upstream models fetch by URL (`PIXELVAULT_API_KEY`, see `apps/hono-api/.env.example`)
+- **Web (`apps/web`)**: Vite + React 18 + TypeScript, Mantine UI, React Flow canvas, Zustand state
+- **API (`apps/hono-api`)**: Hono + Prisma + PostgreSQL, OpenAPI 3.1 + request validation, durable task ledger & media workers
+- **Agents Bridge (`apps/agents-cli`)**: DeepSeek Harness Bridge with Skills, MCP, and subagent execution
+- **Model Gateway (`apps/new-api`)**: Unified multi-model channel gateway, metering, and dynamic model catalog
+- **Storage**: S3-compatible optional for asset hosting; without object storage, PixelVault can optionally host the TTS output and reference images that upstream models fetch by URL (`PIXELVAULT_API_KEY`, see `apps/hono-api/.env.example`)
 
 ## Environment
 
 - Web (Vite): `apps/web/.env*`
-- API: `apps/hono-api/.env` (or `apps/hono-api/.dev.vars`)
+- API: `apps/hono-api/.env`
 - Root `.env.example` is optional (scripts/tools only)
 
 ## Verify
 
-- Web: `http://localhost:5173`
+- Web: `http://localhost:5175`
 - API: `http://localhost:8788`
-- API docs: `http://localhost:8788/`
+- Luban API Console: `http://localhost:4455`
 
 ## Docs
 

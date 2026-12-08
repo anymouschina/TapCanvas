@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  面向 AI 影视、漫剧与多模态内容生产的 Agent 原生无限画布
+  面向 AI 影视、漫剧、多模态内容生产与自动化交付的 Agent 原生无限画布
 </p>
 
 <p align="center">
@@ -15,14 +15,25 @@
   <img src="https://img.shields.io/badge/pnpm-10.8.1-f69220?style=flat-square&logo=pnpm&logoColor=white" alt="pnpm 10.8.1" />
 </p>
 
-# TapCanvas 社区版
+<p align="center">
+  <a href="https://lluban.cn/">在线体验（TapCanvas Pro）</a> ·
+  <a href="https://lluban.cn/download/">下载桌面端（Win / macOS）</a> ·
+  <a href="https://lluban.cn/about/">观看 60 秒产品宣传片</a> ·
+  <a href="./README_EN.md">English</a>
+</p>
 
-TapCanvas 把创意、脚本、角色与场景资产、分镜、图像、视频和最终成片放进同一个可追溯的画布工作流。它不是单次模型调用器：Agents 会读取真实项目与画布状态，自主选择 Skills 和工具，执行多步生产，并以节点、资产和运行记录交付结果。在线网站核心功能及样式与当前项目完全一致。
+# TapCanvas
 
-> **版本边界：** 本仓库是 TapCanvas 社区版，在线商业版是独立产品，功能、服务与条款均不相同。社区版不提供短信验证码与在线支付；模型渠道由使用者自行配置。
+TapCanvas 是面向多模态内容生产与自动化交付的 **Agent 原生无限画布工作台**。它把一句话创意、小说章节、角色与场景资产、分镜设计、配音、视频生成与最终成片放进同一个可追溯的画布工作流中；Agents 会读取真实项目与画布状态，自主调度 Skills、子代理与工具完成多步生产，并以节点、资产和运行记录交付真实可验收的结果。
+
+在商业版 **TapCanvas Pro（[lluban.cn](https://lluban.cn/)）** 中，桌面端（支持 Windows x64 与 macOS Apple Silicon）进一步把云端无限画布延伸至本机生产力：支持直连个人 Claude Code / OpenAI Codex 订阅、通过 AI 算力中枢将个人外部会员算力以 0 平台积分直连画布、运行 17 类可验收的端到端本地 SOP 引擎（从可玩游戏自动试玩验收到影视级成片），并通过 AI 创收中枢打通多平台自动化发行与实时波形进度追踪。
+
+> **版本边界：** 本仓库是 **TapCanvas 社区版（MIT）**，提供开源的无限画布、创作流水线、Agent Bridge 与多模型网关能力，不含短信验证码与在线支付，模型渠道由使用者自行配置；在线商业版与 TapCanvas Pro 桌面端为独立产品（[lluban.cn](https://lluban.cn/)），功能、插件生态、服务与条款均不相同。
 
 <p align="center">
-  <img src="https://file.beqlee.icu/tapcanvas-repo/apps/web/readme-canvas.png" width="100%" alt="TapCanvas 章节画布、角色场景资产与分镜预览" />
+  <a href="https://lluban.cn/">
+    <img src="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/workbench-home.png" width="100%" alt="TapCanvas 最新 Studio Obsidian 主工作台：小T对话入口、快捷创作与作品空间" />
+  </a>
 </p>
 
 ## 赞助与支持
@@ -39,19 +50,40 @@ TapCanvas 把创意、脚本、角色与场景资产、分镜、图像、视频�
 
 > 赞助方不参与项目的代码与路线图决策；上述链接为推广链接，注册与消费行为以对应平台条款为准。
 
-## 演示视频：长篇小说，一键成片
+## 产品宣传片：60 秒看懂 TapCanvas Pro 桌面端与无限画布
 
-从小说章节出发，把角色、场景、分镜与视频生成串联在同一张画布中。下面的 About 页面演示以两个章节的真实画布为例，展示角色与场景资产如何跨章节复用、同一人物的不同造型和受伤等状态如何分别管理，以及一键成片工作流如何组织从章节内容到视频的生产过程。
+**把你的电脑，变成 24 小时自动创作与交付的 AI 超级工作台。**
+
+最新 60 秒产品宣传片全片采用真实界面与真实交付成果制作，完整呈现从 **「主工作台小T 对话发起 → 无限节点画布编排 → 本机 Claude Code / OpenAI Codex 订阅直连与个人会员算力 0 平台积分接入 → 17 类闭环引擎真交付真验收（可玩游戏与影视级分镜成片）→ 多平台自动化创收波形流水线」** 的全链路体验：
 
 <p align="center">
   <a href="https://lluban.cn/about/">
-    <img src="https://tanvas-ai.tos-cn-guangzhou.volces.com/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261014/0421ccb2-98d9-4489-8ea8-e02990a6e455.png" width="100%" alt="点击观看 TapCanvas 演示：跨章节资产复用、多状态管理与一键成片工作流" />
+    <img src="https://cdn.neospark.cn/new-api/image/0c/0c03bce562005f07a61c6c2e68b311b2cf7a7277049579629e41a48050181167.png" width="100%" alt="点击观看 TapCanvas Pro 桌面端 60 秒产品宣传片（全真素材版）" />
   </a>
 </p>
 
-[▶ 在线观看完整演示](https://lluban.cn/about/) · [下载演示视频（MP4）](https://tanvas-ai.tos-cn-guangzhou.volces.com/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261014/b3e6665f-3940-43e4-b4b7-df2b50872abf.mp4)
+<p align="center">
+  <a href="https://lluban.cn/about/">▶ 在线观看 60 秒宣传片</a> ·
+  <a href="https://cdn.neospark.cn/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-c69bf9da-60ab-48c7-99cc-ae836c8d9116.mp4">⬇ 直接观看 / 下载宣传片（MP4 · 720p · 58s）</a> ·
+  <a href="https://lluban.cn/download/">🖥️ 下载 TapCanvas Pro 桌面端（Win x64 / macOS M 芯片）</a>
+</p>
 
-视频录制于在线版；社区版的工作流入口与模型配置要求见下方[当前架构](#当前架构)。
+### 最新界面与真实交付预览
+
+<table width="100%">
+  <tr>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/8a0bcd80-d5c3-4e74-87a9-1479713d1c9b.png"><img src="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/8a0bcd80-d5c3-4e74-87a9-1479713d1c9b.png" width="100%" alt="TapCanvas 无限节点画布与自由编排入口" /></a><br><b>无限节点画布</b><br>小说拆章、故事板、出图与视频编排</td>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/local-agent-gateway.png"><img src="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/local-agent-gateway.png" width="100%" alt="TapCanvas Pro 桌面端外部 Agent 直连（Claude Code 与 OpenAI Codex）" /></a><br><b>本机个人订阅直连（Pro 桌面端）</b><br>接入 Claude Code / OpenAI Codex 订阅</td>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/compute-hub.png"><img src="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/compute-hub.png" width="100%" alt="TapCanvas Pro AI 算力中枢，个人会员算力 0 平台积分接入画布" /></a><br><b>AI 算力中枢（Pro 桌面端）</b><br>外部会员算力 0 平台积分直连画布</td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/revenue-studio.png"><img src="https://cdn.neospark.cn/releases/desktop/screenshots/v0.1.2/revenue-studio.png" width="100%" alt="TapCanvas Pro AI 创收中枢与多平台波形任务流水线" /></a><br><b>AI 创收中枢（Pro 桌面端）</b><br>多平台直连与实时波形任务追踪</td>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/63edb2b4-3e2a-4516-8a09-057b13bccf49.png"><img src="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/63edb2b4-3e2a-4516-8a09-057b13bccf49.png" width="100%" alt="TapCanvas Pro 本机 Agent 真实交付并试玩验收的可玩游戏《灯骸夜行》" /></a><br><b>真实交付 · 可玩游戏</b><br>自动构建并实机键鼠试玩验收</td>
+    <td width="33%" align="center"><a href="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/98794cee-1e75-4b29-932a-c4c393ff7d3d.jpg"><img src="https://cdn.neospark.cn/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/98794cee-1e75-4b29-932a-c4c393ff7d3d.jpg" width="100%" alt="TapCanvas 角色锁定影视级分镜与成片真实交付效果" /></a><br><b>真实交付 · 影视级分镜与成片</b><br>角色与光影风格锁定、一键成片</td>
+  </tr>
+</table>
+
+> 宣传片与上述桌面端专属能力（本地订阅网关、AI 算力中枢、AI 创收中枢、17 类本地 SOP 引擎）展示的是 **TapCanvas Pro 在线版与桌面端**；本开源社区版的画布工作流入口与自托管配置说明见下方[当前架构](#当前架构)与[快速开始](#快速开始)。
 
 ## 核心能力
 
