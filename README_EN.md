@@ -169,6 +169,18 @@ Nine recent full-length deliverables produced on **[lluban.cn](https://lluban.cn
 
 The latest 10 entries are shown below; expand the older updates for more history.
 
+- **2026-12-09 · Bottom dock One-Click Film entry & empty-canvas hero composer**: Ported TapCanvas Pro's Studio Obsidian bottom-dock "One-Click Film" primary CTA and docked workbench hub (supporting current chapter, canvas script, one-line idea, and novel-by-chapter sources with live progress states), added the expanded one-line film hero card on empty canvases, and unified node toolbar film CTAs and launch flows.
+
+- **2026-12-08 · Canvas rendering, routing & media runtime performance**: Ported and hardened TapCanvas Pro's canvas rendering, edge routing, and media resource runtime optimizations to reduce jank during large-graph pan/zoom and multi-media previews.
+
+- **2026-12-08 · PixelVault public media hosting**: Added optional PixelVault hosting (`PIXELVAULT_API_KEY`, PR #29) so TTS audio and reference images can be fetched by upstream models via public URLs even without S3 object storage.
+
+- **2026-11-15 · Background removal migrated to Leonardo.Ai**: Fixed `/proxy/remove-bg` and migrated background removal to Leonardo.Ai (PR #28).
+
+- **2026-10-31 · Native multi-arch Docker builds & repo slimming**: Switched CI to native GitHub runners for `amd64 / arm64` multi-arch Docker image builds; moved `ffmpeg core` to npm install and dropped tracked build outputs to slim down repository clones.
+
+- **2026-10-30 · Serialized canvas saves & revision-based autosave**: Serialized auto, manual, and pre-submit canvas saves and scheduled autosave by content revision to prevent concurrent overwrite races.
+
 - **2026-10-28 · Editable subtitle timeline**: Move captions, drag either edge to adjust timing, view overlaps in separate lanes, and click a caption to seek and select its text. Keyboard adjustments are supported. Timing is saved with the node, repeated video instances can be edited independently, and preview and local export display all overlapping captions. Split-clip export now uses the correct original-source offsets. Existing recognition and styles are retained. See [delivery notes](docs/deliveries/2026-10-28-subtitle-timeline-sync.md) for usage and validation boundaries.
 
 - **2026-10-27 · Subtitle styles**: The video composition editor now offers font family, size, bold, text and outline colors, outline width, background color and opacity, position, alignment and vertical margins. Styles are saved with the node and restored when reopening the editor. Preview and browser-local export share the subtitle renderer. This entry covers subtitle styles; editable timing tracks followed on October 28. See [delivery notes](docs/deliveries/2026-10-27-subtitle-style-sync.md) for implementation and validation boundaries.

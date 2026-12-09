@@ -9,6 +9,34 @@ export type ChangelogEntry = {
 // not deployment or real-model acceptance results.
 export const CHANGELOG_ENTRIES: readonly [ChangelogEntry, ...ChangelogEntry[]] = [
   {
+    id: '2026-12-09-bottom-dock-one-click-film',
+    date: '2026-12-09',
+    title: '底部「一键成片」直达入口与空画布主创作区',
+    changes: [
+      '底部工具栏外显 Studio Obsidian 高对比「一键成片」主按钮与上方工作台面板，实时展示成片进度与异常状态。',
+      '支持当前章节、画布剧本、一句话成片与小说按章四类来源；空画布直接展开一句话成片 Hero 卡片。',
+      '统一节点工具栏与弹窗成片按钮样式，收口文本与章节一键成片调用链路。',
+    ],
+  },
+  {
+    id: '2026-12-08-canvas-perf-and-pixelvault',
+    date: '2026-12-08',
+    title: '画布渲染性能优化与 PixelVault 媒体托管',
+    changes: [
+      '同步画布渲染、连线路由与媒体运行时优化，显著降低大画布拖拽缩放与多视频预览卡顿。',
+      '未配置 S3 对象存储时支持通过 PIXELVAULT_API_KEY 托管 TTS 音频与参考图供上游模型拉取。',
+    ],
+  },
+  {
+    id: '2026-11-15-remove-bg-leonardo',
+    date: '2026-11-15',
+    title: '去背景接口迁移与多架构构建优化',
+    changes: [
+      '去背景接口 /proxy/remove-bg 迁移至 Leonardo.Ai，恢复稳定抠图能力。',
+      '自动/手动/提交前画布保存改为串行协调并按修订号触发自动保存；CI 切换原生多架构 Docker 镜像构建。',
+    ],
+  },
+  {
     id: '2026-10-28-subtitle-timeline',
     date: '2026-10-28',
     title: '可编辑字幕时间轴',
