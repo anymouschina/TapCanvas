@@ -15,9 +15,10 @@
 </p>
 
 <p align="center">
+  <a href="#real-world-delivery--douyin-performance-proof">Real Performance Data</a> ·
+  <a href="#featured-works-33-showcase">9-Grid Showcase</a> ·
   <a href="https://lluban.cn/">Try Online (TapCanvas Pro)</a> ·
   <a href="https://lluban.cn/download/">Download Desktop (Win / macOS)</a> ·
-  <a href="https://lluban.cn/about/">Watch 60s Promo Video</a> ·
   <a href="./README.md">中文</a>
 </p>
 
@@ -83,6 +84,100 @@ Built entirely from real product footage and real deliverables, this 60-second s
 </table>
 
 > The promo video and Pro Desktop features above showcase **TapCanvas Pro Online & Desktop**. For the Community Edition's self-hosted workflow entry points and model configuration, see [Current architecture](./README.md#当前架构) and [Quick Start](#quick-start).
+
+## Real-World Delivery & Douyin Performance Proof
+
+Most AI video tools stop at 5-second slot-machine demos. TapCanvas is engineered for **real public-feed delivery**—locking character identity, scene lighting, storyboards, voiceover, captions, and final assembly into one traceable pipeline so creators ship full episodes that actually earn views and followers.
+
+All metrics below are verified directly from our official **Douyin Creator Center** dashboard (as of `2026-12-09`, across **124 published works**; Top 3 combined views **1.84M+**):
+
+| Rank | Title | Genre & Production | Views | Engagement (Likes / Saves / Comments / Shares) | Completion / 2s Drop-off | New Followers |
+| :---: | --- | --- | ---: | --- | :---: | ---: |
+| **Top 1** | **Banquet Main Course (Ep. 2)** (`喜宴主菜（2）`)<br><sub>02:09 · 2026-11-29</sub> | Dark Journey to the West · One-Click Film | **1,048,000** | 3,965 likes · 718 saves · 60 comments · 30 shares | **30.34%** / 19.53% | **+198** |
+| **Top 2** | **Reverend Insanity · Fang Yuan Borrows Gu (Part 1)** (`大爱仙尊 - 方源借蛊（上）`)<br><sub>01:30 · 2026-11-10</sub> | Xianxia Anime Drama · **Zero-reroll · Done in <20 min** | **701,000** | **18,000 likes** · 2,405 saves · 354 comments · 1,343 shares | **22.00%** / 22.09% | **+884** |
+| **Top 3** | **Reverend Insanity · Dog Shit Luck Immortal Gu** (`大爱仙尊 - 本命仙蛊狗屎运`)<br><sub>01:30 · 2026-11-13</sub> | Xianxia Anime Drama · Cross-chapter asset lock | **93,000** | 1,536 likes · 238 saves · 59 comments · 100 shares | 13.91% / 23.86% | **+76** |
+
+> **Sustained organic reach**: Follow-up episodes in the same series achieved **81K views** (*Banquet Main Course Finale*, 100% cover CTR, 49.83% avg watch ratio) and **64K views** (*Fang Yuan Borrows Gu Part 2*, 30.96% completion rate)—all organic feed traffic with zero paid boosting.
+
+## Featured Works (3×3 Showcase)
+
+Nine recent full-length deliverables produced on **[lluban.cn](https://lluban.cn/)**, spanning **Xianxia anime series, sci-fi fan films, urban thrillers, folk horror, intangible heritage documentaries, plot-twist e-commerce dramas, and product commercials**. **Click any cover to watch the full MP4**:
+
+<table width="100%">
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261122/compose-75ab0de8-8c9d-4930-96e0-14e093dab5e6.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/fe/fe43adc5534c31a9af4facfe401839b759a2318c8ec2f2a1b411a5afc520358f.png" width="100%" alt="Reverend Insanity Ch.202 Decisive Battle" />
+      </a><br>
+      <b>Reverend Insanity · Decisive Battle</b><br>
+      <sub>Serialized Xianxia · Cross-chapter character lock</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261109/compose-30e219fc-feb5-4c5c-91e7-ca3e2a618359.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/66/660e44a69e42a2bb93bb7caeacf923ea85b11eaae1bfc7f305bc654514478059.png" width="100%" alt="Reverend Insanity Vol.2 All Is Fate" />
+      </a><br>
+      <b>Reverend Insanity Vol. 2 · Fate</b><br>
+      <sub>Epic Xianxia · Chapter-to-film automation</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261206/compose-e2f44473-5400-477d-9474-2b6e1603db3b.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/e0/e0c3ded5e95a5e8b3ed894022cf70a9816053c22932cbd05d5dd051d9cfb18ff.png" width="100%" alt="Ling Cage Fan Film: Rift Descent" />
+      </a><br>
+      <b>Ling Cage Fan Film · Rift Descent</b><br>
+      <sub>Mecha Sci-Fi · Heavy Armor & Bai Yuekui</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-fda525ac-10bf-4c1a-8b51-14c5e2b752ad.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/37/377c2643834585d58fce2eebf364ee649a3d3708d4ef65bee4a5099c9069c4f1.png" width="100%" alt="Gene Sovereign Ch.15" />
+      </a><br>
+      <b>Gene Sovereign · Ch. 15</b><br>
+      <sub>Urban Sci-Fi Thriller · Consistent cast & blocking</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261207/compose-54b83cdb-57c2-4428-bdb5-33ca4321ccbd.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/6b/6bb82ee3074a85ddebafe34e680c605973cff9803010162d33be5e6524061e74.png" width="100%" alt="Horror Game: Skin & Bone Ch.7" />
+      </a><br>
+      <b>Horror Game · Ch. 7</b><br>
+      <sub>Chinese Folk Suspense · Night lighting craft</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/f6ccf4ef-6bf5-4f51-8335-a237b6b96b29.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/19/19decef36fa8b7b6535788269e9fb82e862eaff12507e8fefea73859d9db77e9.png" width="100%" alt="An Inch of Gold Leaf" />
+      </a><br>
+      <b>An Inch of Gold Leaf</b><br>
+      <sub>Heritage Documentary · Cinematic workshop mood</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-f676493f-3cf4-46fb-aa00-33d7ff02e93e.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/bd/bde55e30603fa254f110af27dd7eb90d37a96c7a96c4c55260aff166f855c50a.png" width="100%" alt="Desk Lamp Plot-Twist Commerce Drama" />
+      </a><br>
+      <b>Desk Light Battle (60s)</b><br>
+      <sub>Plot-Twist E-Commerce Drama · Real product integration</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-8731ba7b-b251-430f-bd8a-c3303c5849a3.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/dc/dc106d5550bd9ef6c2948f1f4e2d03b443c693aa5779037c003bd6786e033d5b.png" width="100%" alt="TapCanvas E-Commerce End-to-End Promo" />
+      </a><br>
+      <b>E-Commerce End-to-End Promo</b><br>
+      <sub>105s Commercial Film · Real e-commerce footage</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-8e69acac-9012-4dea-a4d7-923ffcfbe0eb.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/97119d6c-bd3f-4522-b718-31db525c6494.jpg" width="100%" alt="Haisibao I01 Desk Floor Lamp Commercial" />
+      </a><br>
+      <b>Haisibao I01 Desk Lamp TVC</b><br>
+      <sub>Hardware Commercial · Real product photos to film</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://lluban.cn/">Try One-Click Film on lluban.cn →</a>
+</p>
 
 ## Changelog
 

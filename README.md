@@ -16,9 +16,11 @@
 </p>
 
 <p align="center">
+  <a href="#真实交付与数据背书">真实数据背书</a> ·
+  <a href="#作品案例">作品九宫格</a> ·
+  <a href="#核心能力">核心能力</a> ·
   <a href="https://lluban.cn/">在线体验（TapCanvas Pro）</a> ·
   <a href="https://lluban.cn/download/">下载桌面端（Win / macOS）</a> ·
-  <a href="https://lluban.cn/about/">观看 60 秒产品宣传片</a> ·
   <a href="./README_EN.md">English</a>
 </p>
 
@@ -90,19 +92,104 @@ TapCanvas 是面向多模态内容生产与自动化交付的 **Agent 原生无�
 - **无限画布**：用强类型节点、端口和连线组织文档、角色、分镜、图像、视频、音频、字幕与工作流。
 - **流水线 / 画布双视图**：同一项目可在节点画布与创作流水线之间切换；流水线按故事剧本、角色与场景、分镜设计、视频片段、最终成片组织已有内容，查看素材、预览结果并生成未完成素材，画布保留节点与依赖关系编辑。
 - **Agent 原生执行**：`POST /public/agents/chat` 统一进入 DeepSeek Harness Bridge，由 Agents 负责语义理解、规划、Skills、子代理与最终交付自检。
-- **一键成片**：选择章节或正文来源后，从流水线入口提交创作要求，复用正文节点的生产链路；支持章节上下文、角色/场景资产、结构化分镜、连续镜头、首尾帧承接、视频生成与合成，运行前需配置可用模型与工作流。
+- **一键成片（底部 Dock 直达 + 流水线双入口）**：底部工具栏外显高对比「一键成片」主入口，支持一句话创意、画布剧本、当前章节与小说按章四类来源；自动串联角色/场景资产锁定、结构化分镜、首尾帧承接、视频生成与合成，运行前需配置可用模型与工作流。
 - **多模型网关**：文本、图像、视频和音频模型由鲁班 API（`apps/new-api`）统一接入、计量和动态下发，前端不写死模型列表。
 - **项目化资产**：素材库、版本、生成历史、任务状态、交付证据与项目本地元数据持续沉淀，生成成功的资产不会被后处理丢弃。
 - **工作流与协作**：支持可复用 DAG、异步 Worker、失败恢复、分享/发布、团队作用域与实时画布状态。
 
+## 真实交付与数据背书
+
+大多数 AI 视频工具止步于“抽卡出 5 秒 Demo”，而 TapCanvas 从第一天就按**真实公域交付**设计——把角色身份锁、场景光影一致性、分镜节奏、配音字幕与自动剪辑收进同一条可追溯工作流，让创作者能稳定产出**能发、能播、能涨粉**的完整成片。
+
+以下数据全部采集自官方测试号 **抖音创作者中心后台真实统计**（截至 `2026-12-09`，累计实发 **124 条**作品；Top 3 合计播放 **184.2 万+**）：
+
+| 排名 | 作品 | 题材与制作方式 | 播放量 | 互动数据（赞 / 藏 / 评 / 转） | 完播率 / 2秒跳出率 | 单条吸粉 |
+| :---: | --- | --- | ---: | --- | :---: | ---: |
+| **Top 1** | **《喜宴主菜（2）》**<br><sub>02:09 · 2026-11-29</sub> | 暗黑西游原创动画 · 一键成片 | **104.8 万** | 3,965 赞 · 718 藏 · 60 评 · 30 转 | **30.34%** / 19.53% | **+198** |
+| **Top 2** | **《大爱仙尊（仙僵篇）- 方源借蛊（上）》**<br><sub>01:30 · 2026-11-10</sub> | 国风仙侠漫剧 · **全篇 0 抽卡 · 20 分钟成片** | **70.1 万** | **1.8 万赞** · 2,405 藏 · 354 评 · 1,343 转 | **22.00%** / 22.09% | **+884** |
+| **Top 3** | **《大爱仙尊（仙僵篇）- 本命仙蛊狗屎运》**<br><sub>01:30 · 2026-11-13</sub> | 国风仙侠漫剧 · 跨章角色与场景锁定 | **9.3 万** | 1,536 赞 · 238 藏 · 59 评 · 100 转 | 13.91% / 23.86% | **+76** |
+
+> **长尾稳定性验证**：同系列《喜宴主菜（终）》播放 **8.1 万**（封面点击率 100%，平均播放占比 49.83%）、《方源借蛊（下）》播放 **6.4 万**（完播率 30.96%）。以上均为公域自然流真实表现，无刷量、无演示摆拍。
+
 ## 作品案例
 
-以下作品基于当前 TapCanvas 项目制作，点击封面观看，后续案例将持续补充。
+以下 **9 部最新精选成片**全部产出自 [lluban.cn](https://lluban.cn/) 真实项目，覆盖 **国风漫剧、科幻二创、都市悬疑、中式民俗、非遗人文、反转剧情带货与商业产品片**。**点击任意封面即可直接观看完整成片（MP4）**：
 
-| 预览 | 作品 | 规格 | 制作 |
-| --- | --- | --- | --- |
-| <a href="https://file.beqlee.icu/showcase/20261009/kaiju-xiangqin-nvshenbu-ch1-hyperframes-recut-720p.mp4"><img src="https://file.beqlee.icu/tapcanvas-repo/assets/showcases/kaiju-xiangqin-ch1/cover.jpg" width="220" alt="开局相亲女神捕 · 第一章"></a> | **开局相亲女神捕，获独孤九剑 · 第一章**<br>原著：今日问道，第一章「独孤九剑」3,826 字 | 4 分 41 秒 · 1280×720 · 24 fps<br>80 条字幕 | 一键成片 v135 + HyperFrames 剪辑<br>创作：claude-sonnet-5-5<br>[元数据](./assets/showcases/kaiju-xiangqin-ch1/metadata.json) · 2026-10-09 |
-| <a href="https://file.beqlee.icu/showcase/20261008/full-story-subtitled-720p.mp4"><img src="https://file.beqlee.icu/tapcanvas-repo/assets/showcases/full-story-subtitled/cover.jpg" width="220" alt="完整剧情 · 清晰字幕版"></a> | **完整剧情 · 清晰字幕版**<br>完整剧情成片，含清晰字幕 | 1 分 0 秒 · 1280×720 · 24 fps<br>MP4 9.36 MB | 2026-10-08 |
+<table width="100%">
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261122/compose-75ab0de8-8c9d-4930-96e0-14e093dab5e6.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/fe/fe43adc5534c31a9af4facfe401839b759a2318c8ec2f2a1b411a5afc520358f.png" width="100%" alt="大爱仙尊 · 第二百零二节 再度决战" />
+      </a><br>
+      <b>大爱仙尊 · 再度决战</b><br>
+      <sub>国风仙侠连载 · 跨章角色资产锁定</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261109/compose-30e219fc-feb5-4c5c-91e7-ca3e2a618359.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/66/660e44a69e42a2bb93bb7caeacf923ea85b11eaae1bfc7f305bc654514478059.png" width="100%" alt="大爱仙尊下卷 · 一切都是天意" />
+      </a><br>
+      <b>大爱仙尊下卷 · 一切都是天意</b><br>
+      <sub>史诗仙侠 · 长篇分章一键成片</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261206/compose-e2f44473-5400-477d-9474-2b6e1603db3b.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/e0/e0c3ded5e95a5e8b3ed894022cf70a9816053c22932cbd05d5dd051d9cfb18ff.png" width="100%" alt="《灵笼》二创 · 裂隙降临" />
+      </a><br>
+      <b>《灵笼》二创 · 裂隙降临</b><br>
+      <sub>末日机甲科幻 · 破晓重立体 × 白月魁</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-fda525ac-10bf-4c1a-8b51-14c5e2b752ad.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/37/377c2643834585d58fce2eebf364ee649a3d3708d4ef65bee4a5099c9069c4f1.png" width="100%" alt="基因主宰 · 第15章 你没有杀的价值" />
+      </a><br>
+      <b>基因主宰 · 你没有杀的价值</b><br>
+      <sub>都市异能悬疑 · 连续人物与运镜调度</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261207/compose-54b83cdb-57c2-4428-bdb5-33ca4321ccbd.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/6b/6bb82ee3074a85ddebafe34e680c605973cff9803010162d33be5e6524061e74.png" width="100%" alt="恐怖游戏：开局皮嫁骨吓哭全球 · 第7章" />
+      </a><br>
+      <b>开局皮嫁骨吓哭全球 · 第7章</b><br>
+      <sub>中式民俗悬疑 · 暗夜冷暖光影氛围</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/f6ccf4ef-6bf5-4f51-8335-a237b6b96b29.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/19/19decef36fa8b7b6535788269e9fb82e862eaff12507e8fefea73859d9db77e9.png" width="100%" alt="一寸金箔 · 非遗历史人文" />
+      </a><br>
+      <b>一寸金箔</b><br>
+      <sub>非遗历史人文 · 民国雨夜作坊质感</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-f676493f-3cf4-46fb-aa00-33d7ff02e93e.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/bd/bde55e30603fa254f110af27dd7eb90d37a96c7a96c4c55260aff166f855c50a.png" width="100%" alt="孩视宝台灯 · 书桌抢光大战 60s 剧情带货" />
+      </a><br>
+      <b>孩视宝台灯 · 书桌抢光大战</b><br>
+      <sub>60s 反转剧情带货 · 真商品实拍植入</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-8731ba7b-b251-430f-bd8a-c3303c5849a3.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/dc/dc106d5550bd9ef6c2948f1f4e2d03b443c693aa5779037c003bd6786e033d5b.png" width="100%" alt="TapCanvas 电商全链路一键成片宣传片" />
+      </a><br>
+      <b>电商全链路一键成片宣传片</b><br>
+      <sub>105s 商业产品片 · 纯真电商素材成片</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-8e69acac-9012-4dea-a4d7-923ffcfbe0eb.mp4">
+        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/97119d6c-bd3f-4522-b718-31db525c6494.jpg" width="100%" alt="孩视宝 I01 桌面大路灯产品宣传片" />
+      </a><br>
+      <b>孩视宝 I01 桌面大路灯</b><br>
+      <sub>硬件卖点 TVC · 实拍产品图驱动成片</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://lluban.cn/">前往 lluban.cn 体验同款一键成片 →</a>
+</p>
 
 ## 项目历史
 
