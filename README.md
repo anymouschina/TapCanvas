@@ -20,6 +20,7 @@
 <p align="center">
   <a href="#真实交付与数据背书">数据背书</a> ·
   <a href="#作品案例">作品九宫格</a> ·
+  <a href="#同款-skill-与专家提取自-tapcanvas-pro">同款 Skill</a> ·
   <a href="#核心能力">核心能力</a> ·
   <a href="#快速开始">一键部署</a> ·
   <a href="https://lluban.cn/">在线体验（Pro）</a> ·
@@ -134,6 +135,19 @@ TapCanvas 将一句话创意、小说章节、角色与场景资产、分镜设�
 <p align="center">
   <a href="https://lluban.cn/">前往 lluban.cn 体验同款一键成片 →</a>
 </p>
+
+---
+
+## 同款 Skill 与专家（提取自 TapCanvas Pro）
+
+以下 **4 款官方能力**直接提取自 **TapCanvas Pro** 百万播放实战生产线，已在 **WorkBuddy 开放平台**公开发布——无需部署整套系统，也可直接在 WorkBuddy 中一键安装复用同款提示词、分镜、定妆与剧情带货方法论：
+
+| 能力名称 | 类型 / 定价 | 核心用途（提取自 Pro 实战链路） | 直达安装 |
+| --- | :---: | --- | :---: |
+| **AI 视频提示词诊断与优化器** | 技能 · **免费** | 诊断废片原因、消除形容词堆叠，改写为视频模型可执行声画提示词 | [免费安装 →](https://www.workbuddy.cn/share/asset?shareCode=543IJYFaD3H4aySJy44AEV&sig=6Ir4UT1pqyYj92JM) |
+| **百万播放 AI 漫剧分镜与角色定妆师** | 技能 · ¥29 买断 | 复刻百万播放漫剧同款角色视觉 DNA 锁定、场景光影与快节奏分镜拆解 | [立即获取 →](https://www.workbuddy.cn/share/asset?shareCode=Tjw4VkbSZFBw35yQb67FpI&sig=AJ-X0cys-QG6VPkt) |
+| **反转短剧带货导演 - 爆款剧本生成** | 技能 · ¥39 买断 | 3 秒冲突钩子 + 强反转剧情 + 商品自然植入，一键输出可拍带货短剧剧本 | [立即获取 →](https://www.workbuddy.cn/share/asset?shareCode=dixmxP4IXiWl13lPbc7Cid&sig=TnjUppMsLMsWMZsL) |
+| **百万播放 AI 漫剧制片导演** | 专家 · ¥39/月 | 端到端统筹选题改编、角色/场景设定、逐镜导演调度与成片复盘全流程 | [立即体验 →](https://www.workbuddy.cn/share/asset?shareCode=wUllXiRegRrwjPj5aUeWbi&sig=bTcN-5Jcrr9SSTS1) |
 
 ---
 

@@ -20,6 +20,7 @@
 <p align="center">
   <a href="#real-world-delivery--douyin-performance-proof">Performance Proof</a> ·
   <a href="#featured-works-33-showcase">9-Grid Showcase</a> ·
+  <a href="#official-skills--experts-distilled-from-tapcanvas-pro">Official Skills</a> ·
   <a href="#core-capabilities">Capabilities</a> ·
   <a href="#quick-start">One-Click Deploy</a> ·
   <a href="https://lluban.cn/">Try Online (Pro)</a> ·
@@ -134,6 +135,19 @@ Nine recent full-length deliverables produced on **[lluban.cn](https://lluban.cn
 <p align="center">
   <a href="https://lluban.cn/">Try One-Click Film on lluban.cn →</a>
 </p>
+
+---
+
+## Official Skills & Experts (Distilled from TapCanvas Pro)
+
+Want to reuse the exact prompting, storyboarding, character-lock, and plot-twist commerce methodologies behind our million-view works without self-hosting? All **4 official Skills & Experts** below are distilled directly from **TapCanvas Pro** and live on **WorkBuddy**:
+
+| Skill / Expert | Type & Pricing | Extracted from TapCanvas Pro Production Pipeline | Install |
+| --- | :---: | --- | :---: |
+| **AI Video Prompt Doctor & Optimizer** (`AI视频提示词诊断与优化器`) | Skill · **Free** | Diagnose failed clips and rewrite vague prompts into executable audio-visual camera instructions | [Install Free →](https://www.workbuddy.cn/share/asset?shareCode=543IJYFaD3H4aySJy44AEV&sig=6Ir4UT1pqyYj92JM) |
+| **Million-View Anime Storyboard & Cast Designer** (`百万播放AI漫剧分镜与角色定妆师`) | Skill · ¥29 one-time | Character visual DNA locking, scene lighting, and fast-paced anime storyboard breakdown | [Get Skill →](https://www.workbuddy.cn/share/asset?shareCode=Tjw4VkbSZFBw35yQb67FpI&sig=AJ-X0cys-QG6VPkt) |
+| **Plot-Twist Commerce Drama Director** (`反转短剧带货导演-爆款剧本生成`) | Skill · ¥39 one-time | 3-second hook, plot-twist narrative, and natural product integration for conversion short dramas | [Get Skill →](https://www.workbuddy.cn/share/asset?shareCode=dixmxP4IXiWl13lPbc7Cid&sig=TnjUppMsLMsWMZsL) |
+| **Million-View AI Anime Showrunner** (`百万播放AI漫剧制片导演`) | Expert · ¥39/mo | End-to-end episode adaptation, cast/scene planning, shot direction, and delivery review | [Try Expert →](https://www.workbuddy.cn/share/asset?shareCode=wUllXiRegRrwjPj5aUeWbi&sig=bTcN-5Jcrr9SSTS1) |
 
 ---
 
