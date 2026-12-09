@@ -57,14 +57,15 @@ All metrics below are verified directly from our official **Douyin Creator Cente
 <table width="100%">
   <tr>
     <td width="30%" align="center">
-      <a href="./assets/showcases/2026-12/award-novaframe-aix-top3.jpg">
+      <a href="https://novaframe-ai.com/achievements/bounty-hunters">
         <img src="./assets/showcases/2026-12/award-novaframe-aix-top3.jpg" width="220" alt="NOVAFRAME x AIX Bounty Hunters First Edition AIGC Creator Awards - 3rd Place" />
       </a>
     </td>
     <td width="70%" valign="middle">
       <b>🏆 Official Award: 3rd Place — NOVAFRAME × AIX "Bounty Hunters" AIGC Creator Awards (1st Edition)</b><br><br>
       Winning Work: <b>Reverend Insanity · Fang Yuan Borrows Gu (Part 1)</b> (<code>@我自永劫而来</code>)<br>
-      Produced with TapCanvas One-Click Film with <b>zero rerolls in under 20 minutes</b> — achieving <b>701K views, 18K likes, and +884 followers</b> on Douyin while taking <b>3rd Place</b> in the inaugural AIGC Creator Awards.
+      Produced with TapCanvas One-Click Film with <b>zero rerolls in under 20 minutes</b> — achieving <b>701K views, 18K likes, and +884 followers</b> on Douyin while taking <b>3rd Place</b> in the inaugural AIGC Creator Awards.<br><br>
+      <a href="https://novaframe-ai.com/achievements/bounty-hunters">🔗 View Official NOVAFRAME Winners Page →</a>
     </td>
   </tr>
 </table>

@@ -57,14 +57,15 @@ TapCanvas 将一句话创意、小说章节、角色与场景资产、分镜设�
 <table width="100%">
   <tr>
     <td width="30%" align="center">
-      <a href="./assets/showcases/2026-12/award-novaframe-aix-top3.jpg">
+      <a href="https://novaframe-ai.com/achievements/bounty-hunters">
         <img src="./assets/showcases/2026-12/award-novaframe-aix-top3.jpg" width="220" alt="NOVAFRAME × AIX AIGC 赏金猎人计划首期获奖名单：第 3 名《大爱仙尊（仙僵篇）方源借蛊（上）》" />
       </a>
     </td>
     <td width="70%" valign="middle">
       <b>🏆 官方赛事获奖：NOVAFRAME × AIX「AIGC 赏金猎人计划」首期第 3 名</b><br><br>
       获奖作品：<b>《大爱仙尊（仙僵篇）》方源借蛊（上）</b>（创作者：<code>@我自永劫而来</code>）<br>
-      使用 TapCanvas 一键成片工作流制作，<b>全篇 0 抽卡、20 分钟内完成</b>，抖音实测 <b>70.1 万播放 · 1.8 万赞 · +884 吸粉</b>，并在首期 AIGC 创作者大赛中斩获 <b>第 3 名</b>。
+      使用 TapCanvas 一键成片工作流制作，<b>全篇 0 抽卡、20 分钟内完成</b>，抖音实测 <b>70.1 万播放 · 1.8 万赞 · +884 吸粉</b>，并在首期 AIGC 创作者大赛中斩获 <b>第 3 名</b>。<br><br>
+      <a href="https://novaframe-ai.com/achievements/bounty-hunters">🔗 查看 NOVAFRAME 官方获奖名单公示 →</a>
     </td>
   </tr>
 </table>
