@@ -54,6 +54,21 @@ All metrics below are verified directly from our official **Douyin Creator Cente
 
 > **Sustained organic reach**: Follow-up episodes in the same series achieved **81K views** (*Banquet Main Course Finale*, 100% cover CTR, 49.83% avg watch ratio) and **64K views** (*Fang Yuan Borrows Gu Part 2*, 30.96% completion rate)—all organic feed traffic with zero paid boosting.
 
+<table width="100%">
+  <tr>
+    <td width="30%" align="center">
+      <a href="./assets/showcases/2026-12/award-novaframe-aix-top3.jpg">
+        <img src="./assets/showcases/2026-12/award-novaframe-aix-top3.jpg" width="220" alt="NOVAFRAME x AIX Bounty Hunters First Edition AIGC Creator Awards - 3rd Place" />
+      </a>
+    </td>
+    <td width="70%" valign="middle">
+      <b>🏆 Official Award: 3rd Place — NOVAFRAME × AIX "Bounty Hunters" AIGC Creator Awards (1st Edition)</b><br><br>
+      Winning Work: <b>Reverend Insanity · Fang Yuan Borrows Gu (Part 1)</b> (<code>@我自永劫而来</code>)<br>
+      Produced with TapCanvas One-Click Film with <b>zero rerolls in under 20 minutes</b> — achieving <b>701K views, 18K likes, and +884 followers</b> on Douyin while taking <b>3rd Place</b> in the inaugural AIGC Creator Awards.
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## Featured Works (3×3 Showcase)
