@@ -36,20 +36,6 @@ In the commercial **TapCanvas Pro ([lluban.cn](https://lluban.cn/))**, the nativ
   </a>
 </p>
 
-## Sponsors & Support
-
-**TapCanvas × 即刻AI (Jike AI) — official-channel video models from 50% of the official price**
-
-Thanks to [即刻AI](https://magic666.top/register?aff=rgj2) for sponsoring TapCanvas!
-
-- 🎬 **Focused on official-channel video**: per the platform, video generation models are reached through official channels.
-- 💰 **As low as 50% of the official price**: exact discounts, available models and billing rules are defined on the [即刻AI](https://magic666.top/register?aff=rgj2) site.
-- 🧩 **How to connect**: register at 即刻AI, get a key, then add a channel in the Luban API gateway (`apps/new-api`) admin console with your own key and the video models you need. The repository ships no private credentials.
-
-👉 [Register 即刻AI via the referral link](https://magic666.top/register?aff=rgj2)
-
-> Sponsors have no say in code or roadmap decisions. The links above are referral links; registration and usage are governed by the platform's own terms.
-
 ## Product Promo Video: TapCanvas Pro Desktop & Infinite Canvas (60s)
 
 **Turn your computer into an AI super-workbench that creates and delivers 24/7.**
@@ -58,7 +44,7 @@ Built entirely from real product footage and real deliverables, this 60-second s
 
 <p align="center">
   <a href="https://lluban.cn/about/">
-    <img src="https://cdn.neospark.cn/new-api/image/0c/0c03bce562005f07a61c6c2e68b311b2cf7a7277049579629e41a48050181167.png" width="100%" alt="Watch the 60s TapCanvas Pro Desktop product promo video (real UI and deliverables)" />
+    <img src="./assets/showcases/2026-12/promo-60s-cover.jpg" width="100%" alt="Watch the 60s TapCanvas Pro Desktop product promo video (real UI and deliverables)" />
   </a>
 </p>
 
@@ -107,21 +93,21 @@ Nine recent full-length deliverables produced on **[lluban.cn](https://lluban.cn
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261122/compose-75ab0de8-8c9d-4930-96e0-14e093dab5e6.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/fe/fe43adc5534c31a9af4facfe401839b759a2318c8ec2f2a1b411a5afc520358f.png" width="100%" alt="Reverend Insanity Ch.202 Decisive Battle" />
+        <img src="./assets/showcases/2026-12/01-daai-ch202.jpg" width="100%" alt="Reverend Insanity Ch.202 Decisive Battle" />
       </a><br>
       <b>Reverend Insanity · Decisive Battle</b><br>
       <sub>Serialized Xianxia · Cross-chapter character lock</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261109/compose-30e219fc-feb5-4c5c-91e7-ca3e2a618359.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/66/660e44a69e42a2bb93bb7caeacf923ea85b11eaae1bfc7f305bc654514478059.png" width="100%" alt="Reverend Insanity Vol.2 All Is Fate" />
+        <img src="./assets/showcases/2026-12/02-daai-vol2.jpg" width="100%" alt="Reverend Insanity Vol.2 All Is Fate" />
       </a><br>
       <b>Reverend Insanity Vol. 2 · Fate</b><br>
       <sub>Epic Xianxia · Chapter-to-film automation</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261206/compose-e2f44473-5400-477d-9474-2b6e1603db3b.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/e0/e0c3ded5e95a5e8b3ed894022cf70a9816053c22932cbd05d5dd051d9cfb18ff.png" width="100%" alt="Ling Cage Fan Film: Rift Descent" />
+        <img src="./assets/showcases/2026-12/03-lingcage-rift.jpg" width="100%" alt="Ling Cage Fan Film: Rift Descent" />
       </a><br>
       <b>Ling Cage Fan Film · Rift Descent</b><br>
       <sub>Mecha Sci-Fi · Heavy Armor & Bai Yuekui</sub>
@@ -130,21 +116,21 @@ Nine recent full-length deliverables produced on **[lluban.cn](https://lluban.cn
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-fda525ac-10bf-4c1a-8b51-14c5e2b752ad.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/37/377c2643834585d58fce2eebf364ee649a3d3708d4ef65bee4a5099c9069c4f1.png" width="100%" alt="Gene Sovereign Ch.15" />
+        <img src="./assets/showcases/2026-12/04-gene-sovereign.jpg" width="100%" alt="Gene Sovereign Ch.15" />
       </a><br>
       <b>Gene Sovereign · Ch. 15</b><br>
       <sub>Urban Sci-Fi Thriller · Consistent cast & blocking</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261207/compose-54b83cdb-57c2-4428-bdb5-33ca4321ccbd.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/6b/6bb82ee3074a85ddebafe34e680c605973cff9803010162d33be5e6524061e74.png" width="100%" alt="Horror Game: Skin & Bone Ch.7" />
+        <img src="./assets/showcases/2026-12/05-pijiagu-ch7.jpg" width="100%" alt="Horror Game: Skin & Bone Ch.7" />
       </a><br>
       <b>Horror Game · Ch. 7</b><br>
       <sub>Chinese Folk Suspense · Night lighting craft</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/f6ccf4ef-6bf5-4f51-8335-a237b6b96b29.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/19/19decef36fa8b7b6535788269e9fb82e862eaff12507e8fefea73859d9db77e9.png" width="100%" alt="An Inch of Gold Leaf" />
+        <img src="./assets/showcases/2026-12/06-gold-leaf.jpg" width="100%" alt="An Inch of Gold Leaf" />
       </a><br>
       <b>An Inch of Gold Leaf</b><br>
       <sub>Heritage Documentary · Cinematic workshop mood</sub>
@@ -153,21 +139,21 @@ Nine recent full-length deliverables produced on **[lluban.cn](https://lluban.cn
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-f676493f-3cf4-46fb-aa00-33d7ff02e93e.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/bd/bde55e30603fa254f110af27dd7eb90d37a96c7a96c4c55260aff166f855c50a.png" width="100%" alt="Desk Lamp Plot-Twist Commerce Drama" />
+        <img src="./assets/showcases/2026-12/07-desk-lamp-drama.jpg" width="100%" alt="Desk Lamp Plot-Twist Commerce Drama" />
       </a><br>
       <b>Desk Light Battle (60s)</b><br>
       <sub>Plot-Twist E-Commerce Drama · Real product integration</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-8731ba7b-b251-430f-bd8a-c3303c5849a3.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/dc/dc106d5550bd9ef6c2948f1f4e2d03b443c693aa5779037c003bd6786e033d5b.png" width="100%" alt="TapCanvas E-Commerce End-to-End Promo" />
+        <img src="./assets/showcases/2026-12/08-ecom-promo.jpg" width="100%" alt="TapCanvas E-Commerce End-to-End Promo" />
       </a><br>
       <b>E-Commerce End-to-End Promo</b><br>
       <sub>105s Commercial Film · Real e-commerce footage</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-8e69acac-9012-4dea-a4d7-923ffcfbe0eb.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/97119d6c-bd3f-4522-b718-31db525c6494.jpg" width="100%" alt="Haisibao I01 Desk Floor Lamp Commercial" />
+        <img src="./assets/showcases/2026-12/09-haisibao-i01.jpg" width="100%" alt="Haisibao I01 Desk Floor Lamp Commercial" />
       </a><br>
       <b>Haisibao I01 Desk Lamp TVC</b><br>
       <sub>Hardware Commercial · Real product photos to film</sub>
@@ -258,16 +244,6 @@ The latest 10 entries are shown below; expand the older updates for more history
 - **Agent-Native Execution**: `POST /public/agents/chat` routes through the DeepSeek Harness Bridge so Agents handle intent understanding, planning, Skills, subagents, and final delivery verification.
 - **One-Click Video Entry**: Choose a chapter or source text in the pipeline and submit creative requirements through the text node's production flow. Configure available Agent, image, and video model channels and an installed workflow before running.
 - **Multi-Model Gateway**: Text, image, video, and audio models are unified, metered, and dynamically delivered through the Luban API gateway (`apps/new-api`).
-
-## HeyRoute referral credit
-
-[Register through our HeyRoute referral link](https://heyroute.ai/r/c/ch_iiq2tvtmrc) to claim **$15 in credits** for Codex, Claude and Gemini chat and the platform's image generation services (eligibility and model availability are subject to HeyRoute's terms).
-
-Seven built-in HeyRoute channels provide 31 models: 15 chat models (Claude, GPT, Grok, Gemini and Kimi), five image models and 11 video models (Grok, MiniMax H3 and Seedance), with per-channel pricing. In the new-api channel list or editor, click **Apply for API Key**, register through the link above, enter your own key and enable the desired channels. New channels start disabled with empty keys; upgrades preserve existing credentials and status. See the [initialization SQL](apps/new-api/patches/2026-09-11/004-expand-heyroute-channels.sql) and [integration notes](apps/new-api/docs/heyroute.md).
-
-## Factory / Droid account pools
-
-Factory / Droid management is built in, with key import and deduplication, per-account controls and tests, usage refresh, subscription details and key expiry. The deployment patch creates a disabled, empty pool. Add your own Factory keys in the gateway console, select models from the dynamic catalog, and configure explicit Droid protocol bindings and pricing before enabling the channel. Reapplying the patch preserves existing accounts and configuration. See [Droid setup](apps/new-api/docs/channel/droid.md).
 
 ## Quick Start
 
@@ -408,7 +384,6 @@ Open-source projects built on top of TapCanvas:
 
 Thanks to the following platform and open-source projects — TapCanvas' hosting, promotion and implementation are built on them.
 
-- **[即刻AI](https://magic666.top/register?aff=rgj2)** — sponsor of TapCanvas, focused on official-channel video models; see [Sponsors & Support](#sponsors--support).
 - **[AtomGit](https://atomgit.com/gcw_PzejWSbY/TapCanvas) / GitCode** — code hosting, open-source community promotion and badge data; the link above is this project's AtomGit entry.
 
 Upstream open-source projects:

@@ -38,20 +38,6 @@ TapCanvas 是面向多模态内容生产与自动化交付的 **Agent 原生无�
   </a>
 </p>
 
-## 赞助与支持
-
-**TapCanvas × 即刻AI｜官渠视频模型，最低可达官价 5 折**
-
-感谢 [即刻AI](https://magic666.top/register?aff=rgj2) 对 TapCanvas 的赞助支持！
-
-- 🎬 **主打官渠视频**：按平台说明，视频生成模型通过官方渠道接入。
-- 💰 **最低可达官价 5 折**：具体折扣、可用模型与计费规则以 [即刻AI 官网](https://magic666.top/register?aff=rgj2) 页面为准。
-- 🧩 **接入方式**：在 [即刻AI](https://magic666.top/register?aff=rgj2) 注册并获取 Key 后，在鲁班 API（`apps/new-api`）管理台新增渠道并填入自己的 Key 与所需视频模型即可使用；仓库不预置任何私人凭据。
-
-👉 [通过专属链接注册即刻AI](https://magic666.top/register?aff=rgj2)
-
-> 赞助方不参与项目的代码与路线图决策；上述链接为推广链接，注册与消费行为以对应平台条款为准。
-
 ## 产品宣传片：60 秒看懂 TapCanvas Pro 桌面端与无限画布
 
 **把你的电脑，变成 24 小时自动创作与交付的 AI 超级工作台。**
@@ -60,7 +46,7 @@ TapCanvas 是面向多模态内容生产与自动化交付的 **Agent 原生无�
 
 <p align="center">
   <a href="https://lluban.cn/about/">
-    <img src="https://cdn.neospark.cn/new-api/image/0c/0c03bce562005f07a61c6c2e68b311b2cf7a7277049579629e41a48050181167.png" width="100%" alt="点击观看 TapCanvas Pro 桌面端 60 秒产品宣传片（全真素材版）" />
+    <img src="./assets/showcases/2026-12/promo-60s-cover.jpg" width="100%" alt="点击观看 TapCanvas Pro 桌面端 60 秒产品宣传片（全真素材版）" />
   </a>
 </p>
 
@@ -119,21 +105,21 @@ TapCanvas 是面向多模态内容生产与自动化交付的 **Agent 原生无�
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261122/compose-75ab0de8-8c9d-4930-96e0-14e093dab5e6.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/fe/fe43adc5534c31a9af4facfe401839b759a2318c8ec2f2a1b411a5afc520358f.png" width="100%" alt="大爱仙尊 · 第二百零二节 再度决战" />
+        <img src="./assets/showcases/2026-12/01-daai-ch202.jpg" width="100%" alt="大爱仙尊 · 第二百零二节 再度决战" />
       </a><br>
       <b>大爱仙尊 · 再度决战</b><br>
       <sub>国风仙侠连载 · 跨章角色资产锁定</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261109/compose-30e219fc-feb5-4c5c-91e7-ca3e2a618359.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/66/660e44a69e42a2bb93bb7caeacf923ea85b11eaae1bfc7f305bc654514478059.png" width="100%" alt="大爱仙尊下卷 · 一切都是天意" />
+        <img src="./assets/showcases/2026-12/02-daai-vol2.jpg" width="100%" alt="大爱仙尊下卷 · 一切都是天意" />
       </a><br>
       <b>大爱仙尊下卷 · 一切都是天意</b><br>
       <sub>史诗仙侠 · 长篇分章一键成片</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261206/compose-e2f44473-5400-477d-9474-2b6e1603db3b.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/e0/e0c3ded5e95a5e8b3ed894022cf70a9816053c22932cbd05d5dd051d9cfb18ff.png" width="100%" alt="《灵笼》二创 · 裂隙降临" />
+        <img src="./assets/showcases/2026-12/03-lingcage-rift.jpg" width="100%" alt="《灵笼》二创 · 裂隙降临" />
       </a><br>
       <b>《灵笼》二创 · 裂隙降临</b><br>
       <sub>末日机甲科幻 · 破晓重立体 × 白月魁</sub>
@@ -142,21 +128,21 @@ TapCanvas 是面向多模态内容生产与自动化交付的 **Agent 原生无�
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-fda525ac-10bf-4c1a-8b51-14c5e2b752ad.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/37/377c2643834585d58fce2eebf364ee649a3d3708d4ef65bee4a5099c9069c4f1.png" width="100%" alt="基因主宰 · 第15章 你没有杀的价值" />
+        <img src="./assets/showcases/2026-12/04-gene-sovereign.jpg" width="100%" alt="基因主宰 · 第15章 你没有杀的价值" />
       </a><br>
       <b>基因主宰 · 你没有杀的价值</b><br>
       <sub>都市异能悬疑 · 连续人物与运镜调度</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261207/compose-54b83cdb-57c2-4428-bdb5-33ca4321ccbd.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/6b/6bb82ee3074a85ddebafe34e680c605973cff9803010162d33be5e6524061e74.png" width="100%" alt="恐怖游戏：开局皮嫁骨吓哭全球 · 第7章" />
+        <img src="./assets/showcases/2026-12/05-pijiagu-ch7.jpg" width="100%" alt="恐怖游戏：开局皮嫁骨吓哭全球 · 第7章" />
       </a><br>
       <b>开局皮嫁骨吓哭全球 · 第7章</b><br>
       <sub>中式民俗悬疑 · 暗夜冷暖光影氛围</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/f6ccf4ef-6bf5-4f51-8335-a237b6b96b29.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/19/19decef36fa8b7b6535788269e9fb82e862eaff12507e8fefea73859d9db77e9.png" width="100%" alt="一寸金箔 · 非遗历史人文" />
+        <img src="./assets/showcases/2026-12/06-gold-leaf.jpg" width="100%" alt="一寸金箔 · 非遗历史人文" />
       </a><br>
       <b>一寸金箔</b><br>
       <sub>非遗历史人文 · 民国雨夜作坊质感</sub>
@@ -165,21 +151,21 @@ TapCanvas 是面向多模态内容生产与自动化交付的 **Agent 原生无�
   <tr>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-f676493f-3cf4-46fb-aa00-33d7ff02e93e.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/bd/bde55e30603fa254f110af27dd7eb90d37a96c7a96c4c55260aff166f855c50a.png" width="100%" alt="孩视宝台灯 · 书桌抢光大战 60s 剧情带货" />
+        <img src="./assets/showcases/2026-12/07-desk-lamp-drama.jpg" width="100%" alt="孩视宝台灯 · 书桌抢光大战 60s 剧情带货" />
       </a><br>
       <b>孩视宝台灯 · 书桌抢光大战</b><br>
       <sub>60s 反转剧情带货 · 真商品实拍植入</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-8731ba7b-b251-430f-bd8a-c3303c5849a3.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/new-api/image/dc/dc106d5550bd9ef6c2948f1f4e2d03b443c693aa5779037c003bd6786e033d5b.png" width="100%" alt="TapCanvas 电商全链路一键成片宣传片" />
+        <img src="./assets/showcases/2026-12/08-ecom-promo.jpg" width="100%" alt="TapCanvas 电商全链路一键成片宣传片" />
       </a><br>
       <b>电商全链路一键成片宣传片</b><br>
       <sub>105s 商业产品片 · 纯真电商素材成片</sub>
     </td>
     <td width="33%" align="center" valign="top">
       <a href="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/gen/videos/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/compose-8e69acac-9012-4dea-a4d7-923ffcfbe0eb.mp4">
-        <img src="https://xiangyuhuabu.oss-accelerate.aliyuncs.com/uploads/user/phone_11dd9f14a3c25ed8947cd76e12fdc0123ea17f972ad99cf25d4d4abcdfda2272/20261208/97119d6c-bd3f-4522-b718-31db525c6494.jpg" width="100%" alt="孩视宝 I01 桌面大路灯产品宣传片" />
+        <img src="./assets/showcases/2026-12/09-haisibao-i01.jpg" width="100%" alt="孩视宝 I01 桌面大路灯产品宣传片" />
       </a><br>
       <b>孩视宝 I01 桌面大路灯</b><br>
       <sub>硬件卖点 TVC · 实拍产品图驱动成片</sub>
@@ -267,16 +253,6 @@ https://github.com/user-attachments/assets/152df957-dcf1-4984-bc8e-ebf7b5392987
 - **2026-09-03**：完善 Docker 部署与依赖构建，支持容器内构建 Web 和模型管理台，并自动初始化本地配置与密钥。
 
 </details>
-
-## HeyRoute 注册福利与渠道配置
-
-通过 [HeyRoute 推广链接注册](https://heyroute.ai/r/c/ch_iiq2tvtmrc)可领取 **$15 额度**，可使用 Codex、Claude、Gemini 对话及平台提供的生图能力（具体领取条件与可用模型以 HeyRoute 页面为准）。
-
-社区版内置 7 个 HeyRoute 渠道，共 31 个模型：15 个对话模型（Claude、GPT、Grok、Gemini、Kimi）、5 个图片模型和 11 个视频模型。新增视频包括 Grok、MiniMax H3 与 Seedance 系列，文本、图片和视频均支持渠道独立计价。首次部署后，在鲁班 API（new-api）管理台的渠道列表或编辑窗口点击 **申请 API Key**，通过上述链接注册，填写自己的 Key 并启用所需渠道。新增渠道默认停用且 Key 为空，不包含维护者私人凭据；升级保留已有 Key 和启用状态。初始化配置见 [`004-expand-heyroute-channels.sql`](apps/new-api/patches/2026-09-11/004-expand-heyroute-channels.sql)，详细说明见 [HeyRoute 接入说明](apps/new-api/docs/heyroute.md)。
-
-## Factory / Droid 号池管理
-
-社区版内置 Factory / Droid 渠道和账号会话管理，支持 Key 追加与去重、账号启停、单号测试、额度刷新、订阅与有效期展示。部署补丁自动创建空号池，默认停用；在鲁班 API 管理台添加自己的 Factory Key，从动态模型目录选择模型、配置明确的 Droid 协议绑定与价格后启用。补丁重复执行保留已有账号和配置，不预置未经确认的模型授权或价格。配置步骤和协议说明见 [Droid 接入说明](apps/new-api/docs/channel/droid.md)。
 
 ## 当前架构
 
@@ -431,7 +407,6 @@ TapCanvas 根项目及未另行声明的代码按 [MIT License](./LICENSE) 发�
 
 感谢以下平台与开源项目，TapCanvas 的托管、推广与实现都建立在它们之上。
 
-- **[即刻AI](https://magic666.top/register?aff=rgj2)**：赞助 TapCanvas，主打官渠视频模型，详见[赞助与支持](#赞助与支持)。
 - **[AtomGit](https://atomgit.com/gcw_PzejWSbY/TapCanvas) / GitCode**：提供代码托管、开源社区推广与 Badge 数据服务，上述链接即本项目在 AtomGit 的项目入口。
 
 上游开源项目：
