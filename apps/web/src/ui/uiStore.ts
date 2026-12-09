@@ -196,6 +196,7 @@ export type PersistedCreationSession = {
 export type AssetPanelTab = 'generated' | 'materials'
 
 export type ActivePanel =
+  | 'one-click-film'
   | 'add'
   | 'template'
   | 'style-library'

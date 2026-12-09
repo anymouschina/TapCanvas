@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { Group, Tooltip, ActionIcon, Text, Button } from '@mantine/core'
 import { IconMovie } from '@tabler/icons-react'
 import { toast } from '../../../ui/toast'
@@ -10,18 +10,8 @@ import { resolveIntentChapterContext } from './intentChapterContext'
 import { IntentConfigModal } from './IntentConfigModal'
 import { ChapterFilmSpecModal, type ChapterFilmSpec } from './ChapterFilmSpecModal'
 import { useChatCommandStore } from '../../../ui/chat/chatCommandStore'
-import { resolveTextNodePlainText, type TextNodeDisplaySource } from './textNodeContent'
-import { API_BASE } from '../../../api/server'
-import { loadGenerationPrefs } from '../../../config/generationPrefs'
-import {
-	buildChapterFilmExecutionToolPolicy,
-  buildChapterFilmSpecDirective,
-  buildPlainTextFilmChatText,
-  CHAPTER_FILM_CHAT_DISPLAY_TEXT,
-  buildChapterFilmChatText,
-  TEXT_NODE_FILM_CHAT_DISPLAY_TEXT,
-} from '../../filmChatCommand'
-import { VIDEO_PRODUCTION_WORKFLOW_KEY } from '@tapcanvas/video-orchestrator-protocol'
+import { useFilmLaunch } from '../../film/useFilmLaunch'
+import '../../film/CanvasOneClickFilm.css'
 
 type Props = {
   nodeId: string
@@ -57,29 +47,6 @@ function mergeSceneReferenceVariantParams(
   }
 }
 
-function stripHtmlToText(html: string): string {
-  if (typeof document === 'undefined') return html.replace(/<[^>]+>/g, ' ').trim()
-  const el = document.createElement('div')
-  el.innerHTML = html
-  return (el.textContent || el.innerText || '').trim()
-}
-
-// 与文本节点显示所用的同一套解析（prompt/content/text/textResults/logs），
-// 保证「节点里看得见的文字，做成视频就读得到」；再兜底 textHtml 纯文本化。
-function readPlainTextNodeContent(nodeData: Record<string, unknown> | undefined): string {
-  if (!nodeData) return ''
-  const textResults = Array.isArray(nodeData.textResults) ? nodeData.textResults : []
-  const last = textResults.length ? (textResults[textResults.length - 1] as Record<string, unknown>) : null
-  const latestTextResult = last && typeof last.text === 'string' ? last.text : ''
-  const resolved = resolveTextNodePlainText({
-    data: nodeData as TextNodeDisplaySource,
-    latestTextResult,
-  }).trim()
-  if (resolved) return resolved
-  const html = typeof nodeData.textHtml === 'string' ? nodeData.textHtml : ''
-  return html ? stripHtmlToText(html) : ''
-}
-
 function mergeShotPlaceholderVariantParams(
   intent: ChapterCanvasIntent,
   variantParams: Record<string, unknown> | undefined,
@@ -95,16 +62,8 @@ function mergeShotPlaceholderVariantParams(
 }
 
 export function IntentActionGroup(props: Props) {
-  const filmSubmissionPending = useRef(false)
-  const [filmPreparing, setFilmPreparing] = useState(false)
+  const { preparing: filmPreparing, launchTextFilm, launchChapterFilm } = useFilmLaunch(props.nodeId)
   const chatPreparing = useChatCommandStore((state) => Boolean(state.pending) || state.busy)
-  const mounted = useRef(true)
-  const currentNodeId = useRef(props.nodeId)
-  currentNodeId.current = props.nodeId
-  useEffect(() => {
-    mounted.current = true
-    return () => { mounted.current = false }
-  }, [])
 
   const [pendingConfig, setPendingConfig] = useState<PendingConfig | null>(null)
   const [filmSpecOpened, setFilmSpecOpened] = useState(false)
@@ -132,81 +91,12 @@ export function IntentActionGroup(props: Props) {
       setFilmSpecOpened(true)
       return
     }
-    // 读实时节点数据（避免闭包里 props.nodeData 陈旧），再回退到 props
-    const liveNode = useRFStore.getState().nodes.find((n) => n.id === props.nodeId)
-    const liveData =
-      (liveNode?.data && typeof liveNode.data === 'object'
-        ? (liveNode.data as Record<string, unknown>)
-        : undefined) ?? props.nodeData
-    const text = readPlainTextNodeContent(liveData)
-    if (!text) {
-      toast('文本节点内容为空，请先在节点里输入要成片的正文', 'error')
-      return
-    }
-    useChatCommandStore.getState().dispatchSend({
-      text: buildPlainTextFilmChatText(props.nodeId, text),
-      displayText: TEXT_NODE_FILM_CHAT_DISPLAY_TEXT,
-      requiredSkills: ['tapcanvas-video-workflow'],
-      workflowKey: VIDEO_PRODUCTION_WORKFLOW_KEY,
-    })
-    toast('已派发给小T：文本节点成片，真实进度与终态见右侧对话面板', 'success')
+    launchTextFilm(props.nodeData)
   }
 
-  async function handleFilmSpecConfirm(spec: ChapterFilmSpec) {
-    if (filmSubmissionPending.current) return
+  function handleFilmSpecConfirm(spec: ChapterFilmSpec) {
     setFilmSpecOpened(false)
-    // 章级交付范围落 chapters.film_spec；忠实原文是单一生产合同，生成规格不在这里重复持久化。
-    const specChapter = resolveContext()
-    if (!specChapter?.chapterId) {
-      toast('无法确认当前章节作用域，未派发成片任务', 'error')
-      return
-    }
-    filmSubmissionPending.current = true
-    setFilmPreparing(true)
-    try {
-      const response = await fetch(
-        `${API_BASE}/chapters/${encodeURIComponent(specChapter.chapterId)}/film-spec`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify(spec),
-        },
-      )
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`)
-      }
-      // Complete pending preference writes before the server snapshots a new execution.
-      await loadGenerationPrefs(true)
-    } catch (error) {
-      toast(`成片参数准备失败，未派发成片任务：${String((error as Error).message || error)}`, 'error')
-      return
-    } finally {
-      filmSubmissionPending.current = false
-      if (mounted.current) setFilmPreparing(false)
-    }
-    if (!mounted.current || currentNodeId.current !== props.nodeId) return
-    const currentChapter = resolveContext()
-    if (currentChapter?.chapterId !== specChapter.chapterId || !useRFStore.getState().nodes.some(node => node.id === props.nodeId)) {
-      toast('章节或来源节点已变化，未派发原章节的成片任务', 'info')
-      return
-    }
-    useChatCommandStore.getState().dispatchSend({
-      text: buildChapterFilmChatText(spec) + buildChapterFilmSpecDirective(spec),
-      displayText: spec.onlyVideoNodes ? '生成本章视频节点（不自动生成视频）' : CHAPTER_FILM_CHAT_DISPLAY_TEXT,
-      requiredSkills: ['tapcanvas-video-workflow'],
-		executionToolPolicy: buildChapterFilmExecutionToolPolicy(),
-		canvasNodeId: props.nodeId,
-      freshConversation: true,
-      workflowKey: VIDEO_PRODUCTION_WORKFLOW_KEY,
-		requestedWorkflowExecutionVariant: 'full_video',
-    })
-    toast(
-      `正在准备本章成片请求 · ${spec.adaptationMode === 'creative' ? '创意改编' : '忠实原文'} · 受理时读取最新启用偏好${spec.notes ? ' · 含备注' : ''}（进度看右侧对话面板）`,
-      'info',
-    )
+    void launchChapterFilm(spec)
   }
 
   function resolveContext() {
@@ -283,18 +173,14 @@ export function IntentActionGroup(props: Props) {
           // 一键成片按钮只提交当前真实作用域，由已装配 Workflow IR 决定可观察的分段、资产、
           // 生成与合成节点；chapter-info 以整章为源，普通文本节点以本节点正文为源。
           <Button
-            className="tc-intent-film-button"
+            className="tc-node-film-cta"
             size="compact-xs"
-            variant={props.filmOnly ? 'filled' : 'gradient'}
-            color={props.filmOnly ? 'blue' : undefined}
-            gradient={props.filmOnly ? undefined : { from: 'indigo', to: 'grape', deg: 110 }}
             leftSection={<IconMovie className="tc-intent-film-icon" size={13} />}
-            styles={{ root: { fontWeight: 600 } }}
             loading={filmPreparing}
             disabled={chatPreparing}
             onClick={handleMakeVideoClick}
           >
-            {props.filmOnly ? '一键成片' : isChapterScriptNode ? '本章做成视频' : '做成视频'}
+            {props.filmOnly ? '一键成片' : isChapterScriptNode ? '本章一键成片' : '一键成片'}
           </Button>
         ) : null}
         {uncategorized.map(renderActionButton)}

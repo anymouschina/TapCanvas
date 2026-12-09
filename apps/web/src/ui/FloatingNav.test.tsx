@@ -32,6 +32,7 @@ describe('FloatingNav character library entry', () => {
       dispatchEvent: vi.fn(),
     }))
     useUIStore.setState({
+      viewOnly: false,
       activePanel: null,
       panelAnchorX: null,
       assetPanelMaterialCategory: 'docs',
@@ -43,6 +44,7 @@ describe('FloatingNav character library entry', () => {
     cleanup()
     vi.unstubAllGlobals()
     useUIStore.setState({
+      viewOnly: false,
       activePanel: null,
       panelAnchorX: null,
       assetPanelMaterialCategory: 'docs',
@@ -94,5 +96,18 @@ describe('FloatingNav character library entry', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Agent 配置' })
     expect(dialog).toHaveAttribute('data-flow-id', 'flow-one-click')
+  })
+
+  it('renders the lead 一键成片 CTA in the bottom dock and disables editing entries in viewOnly mode', () => {
+    useUIStore.setState({ viewOnly: true })
+    render(
+      <MantineProvider>
+        <FloatingNav />
+      </MantineProvider>,
+    )
+    expect(screen.getByRole('button', { name: '一键成片' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /添加节点|Add Node/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '风格库' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '角色库' })).toBeDisabled()
   })
 })

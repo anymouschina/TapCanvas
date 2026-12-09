@@ -4842,7 +4842,7 @@ function CanvasInner({
           />
           <Button
             fullWidth
-            color="grape"
+            className="tc-node-film-cta"
             onClick={() => {
               const nodeId = pendingOcvNodeId
               setPendingOcvNodeId(null)
@@ -4858,14 +4858,12 @@ function CanvasInner({
               toast('已发起后台成片编排，提交后由任务事件自动推进', 'info')
             }}
           >
-            一键成片（后台管线 · 推荐）
-            <Text component="span" size="xs" c="gray.3" ml={6}>已授权自动到成片</Text>
+            一键成片（自动完成至成片）
           </Button>
           <Divider label="或只铺资产库" labelPosition="center" />
           <Button
             fullWidth
-            variant="light"
-            color="grape"
+            variant="default"
             onClick={() => {
               const nodeId = pendingOcvNodeId
               setPendingOcvNodeId(null)

@@ -8,6 +8,7 @@ import { useRFStore } from '../canvas/store'
 import type { CapabilityBayLaunchScope } from './capabilities/CapabilityBayDialog'
 import { PanelCard } from './PanelCard'
 import { KeyboardShortcutsButton } from './KeyboardShortcutsButton'
+import { CanvasFilmDockControl } from '../canvas/film/CanvasFilmDockControl'
 import { $ } from '../canvas/i18n'
 import { BOTTOM_BAR_LAYOUT_CENTER } from './utils/panelPosition'
 import { useAuth } from '../auth/store'
@@ -23,6 +24,7 @@ type FloatingNavItemProps = {
   icon: React.ReactNode
   // 仅点击唤起（已去掉 hover 展开）；回调带触发项水平中心，供上方弹出面板居中。
   onClick?: (x: number) => void
+  disabled?: boolean
   badge?: string
   tooltipLabel?: string
   active?: boolean
@@ -36,6 +38,7 @@ const FloatingNavItem = React.memo(function FloatingNavItem({
   badge,
   tooltipLabel,
   active = false,
+  disabled = false,
   activeStyle,
 }: FloatingNavItemProps): JSX.Element {
   return (
@@ -54,9 +57,10 @@ const FloatingNavItem = React.memo(function FloatingNavItem({
         <ActionIcon
           className="floating-nav-item"
           variant="subtle"
-          size={28}
-          radius="md"
+          size={32}
+          radius="sm"
           aria-label={label}
+          disabled={disabled}
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect()
             onClick?.(r.left + r.width / 2)
@@ -85,6 +89,7 @@ export default function FloatingNav({ className }: { className?: string }): JSX.
   const [capabilityBayOpened, setCapabilityBayOpened] = React.useState(false)
   const capabilityBayOpenRequest = useUIStore((state) => state.capabilityBayOpenRequest)
   const clearCapabilityBayOpenRequest = useUIStore((state) => state.clearCapabilityBayOpenRequest)
+  const viewOnly = useUIStore((state) => state.viewOnly)
   const activePanel = useUIStore((state) => state.activePanel)
   const setActivePanel = useUIStore((state) => state.setActivePanel)
   const setPanelAnchorX = useUIStore((state) => state.setPanelAnchorX)
@@ -155,11 +160,14 @@ export default function FloatingNav({ className }: { className?: string }): JSX.
     <div className={navClassName} style={{ position: 'fixed', bottom: 18, left: BOTTOM_BAR_LAYOUT_CENTER, transform: 'translateX(-50%)', zIndex: 300, transition: 'left 220ms ease' }} data-ux-floating data-tour="floating-nav">
       <PanelCard className="floating-nav-card" padding="compact" data-ux-floating>
         <div className="floating-nav-stack">
+          <CanvasFilmDockControl />
+          <div className="floating-nav-divider" />
           <ActionIcon
             className="floating-nav-add"
-            size={42}
-            radius={999}
+            size={34}
+            radius="sm"
             aria-label={$('添加节点')}
+            disabled={viewOnly}
             variant="subtle"
             data-active={activePanel === 'add' ? 'true' : 'false'}
             onClick={(e) => {
@@ -168,11 +176,12 @@ export default function FloatingNav({ className }: { className?: string }): JSX.
             }}
             data-ux-floating
             data-tour="add-button">
-            <IconPlus className="floating-nav-add-icon" size={22} stroke={2.2} />
+            <IconPlus className="floating-nav-add-icon" size={18} stroke={2.2} />
           </ActionIcon>
           <div className="floating-nav-divider" />
           <FloatingNavItem
             label="风格库"
+            disabled={viewOnly}
             icon={<IconPalette className="floating-nav-item-icon" size={18} />}
             tooltipLabel="风格库"
             onClick={(x) => {
@@ -184,6 +193,7 @@ export default function FloatingNav({ className }: { className?: string }): JSX.
           />
           <FloatingNavItem
             label="角色库"
+            disabled={viewOnly}
             icon={<IconUsersGroup className="floating-nav-item-icon" size={18} />}
             tooltipLabel="角色库"
             onClick={(x) => {

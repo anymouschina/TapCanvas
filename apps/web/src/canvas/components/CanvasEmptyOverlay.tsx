@@ -1,105 +1,258 @@
 import React from 'react'
-import { Group, Stack, Text, UnstyledButton } from '@mantine/core'
+import { Stack, Text, UnstyledButton } from '@mantine/core'
 import {
-  IconPlayerPlay,
-  IconPhoto,
-  IconLayoutGrid,
   IconBookUpload,
+  IconChevronDown,
+  IconChevronUp,
+  IconLayoutGrid,
+  IconListDetails,
+  IconLoader2,
+  IconPhoto,
+  IconPlayerPlay,
   type IconProps,
 } from '@tabler/icons-react'
-import { ManagedImage } from '../../domain/resource-runtime/components/ManagedImage'
 import { hostedAssetUrl } from '../../config/objectStorageAssets'
-import { sanitizeGraphForCanvas, useRFStore } from '../store'
+import { ManagedImage } from '../../domain/resource-runtime/components/ManagedImage'
+import { toast } from '../../ui/toast'
 import { getQuickStartSampleFlow, type QuickStartStarterKey } from '../quickStartSample'
+import { sanitizeGraphForCanvas, useRFStore } from '../store'
+import { useWorkbenchViewStore } from '../workbench/workbenchViewStore'
+import { CanvasOneLineFilmCard } from './CanvasOneLineFilmCard'
+import '../film/CanvasOneClickFilm.css'
 
-const CARD_COVERS: Partial<Record<string, string>> = {
+const CARD_COVERS: Partial<Record<StarterCardKey, string>> = {
   'storyboard-guide': hostedAssetUrl('assets/onboarding/cover_storyboard_guide-1778423664834.png'),
   'scene-image': hostedAssetUrl('assets/onboarding/cover_scene_image-1778424163943.png'),
   'image-to-video': hostedAssetUrl('assets/onboarding/cover_image_to_video-1778424168566.png'),
 }
 
-type Card = {
-  key: QuickStartStarterKey | 'upload-novel' | 'storyboard-guide'
+type StarterCardKey = QuickStartStarterKey | 'upload-novel' | 'storyboard-guide'
+
+type StarterCard = Readonly<{
+  key: StarterCardKey
   title: string
   subtitle: string
+  stepBadge: string
+  busyLabel: string
   Icon: React.ComponentType<IconProps>
-}
+}>
 
-const CARDS: Card[] = [
-  { key: 'upload-novel', title: '上传小说', subtitle: '解析原文后创建章节', Icon: IconBookUpload },
-  { key: 'storyboard-guide', title: '故事板生成引导', subtitle: '输入故事 → 场景卡 → 分镜', Icon: IconLayoutGrid },
-  { key: 'scene-image', title: '一句话出图', subtitle: '文本 → 参考图', Icon: IconPhoto },
-  { key: 'image-to-video', title: '首帧转视频', subtitle: '关键帧 → 短视频', Icon: IconPlayerPlay },
+const CORE_CARDS: readonly StarterCard[] = [
+  {
+    key: 'upload-novel',
+    title: '上传小说按章成片',
+    subtitle: '原文自动拆章，跨章锁画风与角色',
+    stepBadge: '长片推荐',
+    busyLabel: '正在打开…',
+    Icon: IconBookUpload,
+  },
+  {
+    key: 'storyboard-guide',
+    title: '故事板引导',
+    subtitle: '故事 → 场景卡 → 分镜',
+    stepBadge: '3 步向导',
+    busyLabel: '正在打开…',
+    Icon: IconLayoutGrid,
+  },
+  {
+    key: 'scene-image',
+    title: '一句话出图',
+    subtitle: '文本 → 参考图',
+    stepBadge: '2 节点',
+    busyLabel: '正在创建节点…',
+    Icon: IconPhoto,
+  },
 ]
 
-type Props = {
+const SAMPLE_CARDS: readonly StarterCard[] = [
+  {
+    key: 'scene-image',
+    title: '一句话出图',
+    subtitle: '文本 → 参考图',
+    stepBadge: '2 节点',
+    busyLabel: '正在创建节点…',
+    Icon: IconPhoto,
+  },
+  {
+    key: 'image-to-video',
+    title: '首帧转视频',
+    subtitle: '关键帧 → 5s 视频',
+    stepBadge: '2 节点',
+    busyLabel: '正在创建节点…',
+    Icon: IconPlayerPlay,
+  },
+  {
+    key: 'storyboard-sequence',
+    title: '分镜草案',
+    subtitle: '脚本 → 分镜',
+    stepBadge: '2 节点',
+    busyLabel: '正在创建节点…',
+    Icon: IconListDetails,
+  },
+]
+
+type Props = Readonly<{
   onStartStoryboardWizard: () => void
   onOpenNovelImport: () => void
+}>
+
+function EmptyOverlayCardButton({
+  card,
+  isBusy,
+  disabled,
+  onSelect,
+}: Readonly<{
+  card: StarterCard
+  isBusy: boolean
+  disabled: boolean
+  onSelect: (key: StarterCardKey) => void
+}>): JSX.Element {
+  const { key, title, subtitle, stepBadge, busyLabel, Icon } = card
+  const cover = CARD_COVERS[key]
+  return (
+    <UnstyledButton
+      className="canvas-empty-overlay__recipe-card"
+      disabled={disabled}
+      aria-busy={isBusy}
+      onClick={() => onSelect(key)}
+    >
+      <div className="canvas-empty-overlay__recipe-top">
+        <span className="canvas-empty-overlay__recipe-title-row">
+          {isBusy ? (
+            <IconLoader2
+              className="canvas-empty-overlay__card-icon canvas-empty-overlay__recipe-spinner"
+              size={18}
+              stroke={1.7}
+            />
+          ) : (
+            <Icon className="canvas-empty-overlay__card-icon" size={18} stroke={1.6} />
+          )}
+          <Text className="canvas-empty-overlay__card-title" size="sm" fw={600} truncate>
+            {title}
+          </Text>
+        </span>
+        <span className="canvas-empty-overlay__step-badge">
+          {isBusy ? busyLabel : stepBadge}
+        </span>
+      </div>
+      <Stack className="canvas-empty-overlay__recipe-subtitle" gap={0}>
+        <Text className="canvas-empty-overlay__card-subtitle" size="xs" c="dimmed">
+          {subtitle}
+        </Text>
+      </Stack>
+      {cover ? (
+        <ManagedImage
+          className="canvas-empty-overlay__card-bg"
+          src={cover}
+          alt={title}
+        />
+      ) : null}
+    </UnstyledButton>
+  )
 }
 
-export function CanvasEmptyOverlay({ onStartStoryboardWizard, onOpenNovelImport }: Props) {
+export function CanvasEmptyOverlay({ onStartStoryboardWizard, onOpenNovelImport }: Props): JSX.Element | null {
   const importWorkflow = useRFStore((s) => s.importWorkflow)
+  const view = useWorkbenchViewStore((s) => s.view)
+  const [samplesExpanded, setSamplesExpanded] = React.useState(false)
+  const [pendingCardKey, setPendingCardKey] = React.useState<StarterCardKey | null>(null)
+  const resetTimerRef = React.useRef<number | null>(null)
 
-  function handleCardClick(key: Card['key']) {
+  React.useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current)
+      }
+    }
+  }, [])
+
+  const schedulePendingReset = React.useCallback((delayMs: number) => {
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current)
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      resetTimerRef.current = null
+      setPendingCardKey(null)
+    }, delayMs)
+  }, [])
+
+  function handleCardClick(key: StarterCardKey): void {
+    if (pendingCardKey !== null) return
+    setPendingCardKey(key)
+
     if (key === 'upload-novel') {
       onOpenNovelImport()
+      schedulePendingReset(450)
       return
     }
     if (key === 'storyboard-guide') {
       onStartStoryboardWizard()
+      schedulePendingReset(450)
       return
     }
-    const flow = getQuickStartSampleFlow(key)
-    importWorkflow(sanitizeGraphForCanvas(flow))
-    // 示例流坐标是固定值（视口外左上角），且 importWorkflow 会重映射节点 id；
-    // 引导卡只在空画布出现，导入后直接 fit 全部节点即可把视图带过去。
-    window.requestAnimationFrame(() => {
+
+    try {
+      const flow = getQuickStartSampleFlow(key)
+      importWorkflow(sanitizeGraphForCanvas(flow))
       window.requestAnimationFrame(() => {
-        const fitView = (window as Window & { __tcFitView?: (ids?: string[]) => void }).__tcFitView
-        fitView?.()
+        window.requestAnimationFrame(() => {
+          const fitView = (window as Window & { __tcFitView?: (ids?: string[]) => void }).__tcFitView
+          fitView?.()
+        })
       })
-    })
+      schedulePendingReset(450)
+    } catch (error) {
+      setPendingCardKey(null)
+      const message = error instanceof Error ? error.message : '导入示例节点失败，请重试'
+      toast(message, 'error')
+    }
   }
 
+  if (view !== 'canvas') return null
+
   return (
-    <div className="canvas-empty-overlay">
-      <div className="canvas-empty-overlay__hint">
-        <span className="canvas-empty-overlay__hint-icon">✦</span>
-        <Text className="canvas-empty-overlay__hint-text" size="sm" c="dimmed">
-          右键画布 自由生成节点
-        </Text>
+    <div className="canvas-empty-overlay canvas-empty-overlay--studio">
+      <CanvasOneLineFilmCard />
+
+      <div className="canvas-empty-overlay__recipes" data-tour="empty-quickstart">
+        <div className="canvas-empty-overlay__section-bar">
+          <span className="canvas-empty-overlay__section-title">更多起步方式 · 右键画布自由新建节点</span>
+          <UnstyledButton
+            className="canvas-empty-overlay__samples-toggle"
+            aria-expanded={samplesExpanded}
+            onClick={() => setSamplesExpanded((current) => !current)}
+          >
+            <span className="canvas-empty-overlay__samples-label">{samplesExpanded ? '收起基础节点模板' : `基础节点模板 (${SAMPLE_CARDS.length})`}</span>
+            {samplesExpanded ? <IconChevronUp className="canvas-empty-overlay__samples-icon" size={13} /> : <IconChevronDown className="canvas-empty-overlay__samples-icon" size={13} />}
+          </UnstyledButton>
+        </div>
+
+        <div className="canvas-empty-overlay__grid">
+          {CORE_CARDS.map((card) => (
+            <EmptyOverlayCardButton
+              key={card.key}
+              card={card}
+              isBusy={pendingCardKey === card.key}
+              disabled={pendingCardKey !== null}
+              onSelect={handleCardClick}
+            />
+          ))}
+        </div>
+
+        {samplesExpanded ? (
+          <div className="canvas-empty-overlay__grid" role="region" aria-label="基础节点模板">
+            {SAMPLE_CARDS.map((card) => (
+              <EmptyOverlayCardButton
+                key={card.key}
+                card={card}
+                isBusy={pendingCardKey === card.key}
+                disabled={pendingCardKey !== null}
+                onSelect={handleCardClick}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
-      <Group className="canvas-empty-overlay__cards" gap={12} wrap="nowrap" data-tour="empty-quickstart">
-        {CARDS.map(({ key, title, subtitle, Icon }) => {
-          const cover = CARD_COVERS[key]
-          return (
-            <UnstyledButton
-              key={key}
-              className={`canvas-empty-overlay__card${key === 'upload-novel' ? ' canvas-empty-overlay__card--novel' : ''}${key === 'storyboard-guide' ? ' canvas-empty-overlay__card--primary' : ''}`}
-              onClick={() => handleCardClick(key)}
-            >
-              <div className="canvas-empty-overlay__card-content">
-                <Icon className="canvas-empty-overlay__card-icon" size={22} stroke={1.5} />
-                <Stack className="canvas-empty-overlay__card-text" gap={2}>
-                  <Text className="canvas-empty-overlay__card-title" size="sm" fw={600}>
-                    {title}
-                  </Text>
-                  <Text className="canvas-empty-overlay__card-subtitle" size="xs" c="dimmed">
-                    {subtitle}
-                  </Text>
-                </Stack>
-              </div>
-              {cover && (
-                <ManagedImage
-                  className="canvas-empty-overlay__card-bg"
-                  src={cover}
-                  alt={title}
-                />
-              )}
-            </UnstyledButton>
-          )
-        })}
-      </Group>
     </div>
   )
 }
