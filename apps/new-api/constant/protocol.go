@@ -49,6 +49,7 @@ const (
 	ProtocolKiro          = "kiro"
 	ProtocolFlow2API      = "flow2api"
 	ProtocolAgnes         = "agnes"
+	ProtocolWanYou        = "wanyou"
 	ProtocolXinference    = "xinference"
 	ProtocolDeepSeek      = "deepseek"
 	ProtocolZhipuV4       = "zhipu-v4"
@@ -73,6 +74,7 @@ const (
 	ProtocolTaskMagic666  = "task.magic666"
 	ProtocolTaskMediaKit  = "task.volc-mediakit"
 	ProtocolTaskAgnes     = "task.agnes"
+	ProtocolTaskWanYou    = "task.wanyou"
 	ProtocolNativeMJ      = "native.midjourney"
 )
 
@@ -201,6 +203,8 @@ var protocolDefinitions = []ProtocolDefinition{
 	),
 	relayProtocol(ProtocolAgnes, "Agnes OpenAI Images", "OpenAI", "Agnes image generation exposed through the standard OpenAI Images contract.", APITypeAgnes, false,
 		[]EndpointType{EndpointTypeImageGeneration}, ChannelTypeAgnes),
+	relayProtocol(ProtocolWanYou, "WanYou OpenAI Images", "OpenAI", "WanYou API (lxmone.xyz) image generation and editing exposed through the standard OpenAI Images contract.", APITypeWanYou, false,
+		[]EndpointType{EndpointTypeImageGeneration}, ChannelTypeWanYou),
 	withProtocolOptions(
 		relayProtocol(ProtocolFlow2API, "Flow2API Image Chat", "OpenAI", "Flow2API image generation over OpenAI Chat Completions, including deterministic aspect-ratio and resolution model variants.", APITypeFlow2API, false,
 			[]EndpointType{EndpointTypeOpenAI, EndpointTypeImageGeneration}, ChannelTypeGemini),
@@ -337,6 +341,7 @@ var protocolDefinitions = []ProtocolDefinition{
 	taskProtocol(ProtocolTaskMagic666, "Magic666 Task", "Magic666", "Magic666 asynchronous media protocol.", TaskPlatformMagic666, ChannelTypeMagic666),
 	taskProtocol(ProtocolTaskMediaKit, "Volcengine MediaKit Task", "ByteDance", "Volcengine MediaKit enhancement protocol.", TaskPlatformMediaKit, ChannelTypeVolcMediaKit),
 	taskProtocol(ProtocolTaskAgnes, "Agnes OpenAI Video Task", "OpenAI", "Agnes asynchronous video generation exposed through the standard OpenAI Videos contract.", TaskPlatformAgnes, ChannelTypeAgnes),
+	taskProtocol(ProtocolTaskWanYou, "WanYou Video Task", "WanYou", "WanYou API (lxmone.xyz) unified asynchronous video protocol (Seedance 2.5/2.0, Wan 3.0, MiniMax H3, Kling 4.5, PixVerse V7, Muse 2, Gemini Omni, Grok 1.5).", TaskPlatformWanYou, ChannelTypeWanYou),
 	nativeProtocol(ProtocolNativeMJ, "Midjourney Native", "Midjourney", "Midjourney proxy routes handled by the native relay.", ChannelTypeMidjourney, ChannelTypeMidjourneyPlus),
 }
 

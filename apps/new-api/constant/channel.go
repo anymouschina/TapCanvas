@@ -80,6 +80,7 @@ const (
 	ChannelTypeLluban         = 75 // Recommended lluban new-api upstream (OpenAI-compatible)
 	ChannelTypeAgnes          = 76 // Agnes AI image generation and asynchronous video tasks
 	ChannelTypeDroid          = 77 // Factory API key with explicit per-binding wire protocols
+	ChannelTypeWanYou         = 78 // WanYou API (lxmone.xyz) OpenAI-compatible image and unified async video gateway
 
 )
 
@@ -162,6 +163,7 @@ var ChannelBaseURLs = []string{
 	"https://tt-api.lluban.com",                     //75 lluban new-api upstream
 	"https://api.agnes-ai.cn",                       //76 Agnes AI
 	"https://api.factory.ai",                        //77 Droid / Factory
+	"https://lxmone.xyz",                            //78 WanYou API
 }
 
 var ChannelTypeNames = map[int]string{
@@ -238,6 +240,7 @@ var ChannelTypeNames = map[int]string{
 	ChannelTypeLluban:         "Lluban API",
 	ChannelTypeAgnes:          "Agnes AI",
 	ChannelTypeDroid:          "Droid",
+	ChannelTypeWanYou:         "WanYou API",
 }
 
 func GetChannelTypeName(channelType int) string {

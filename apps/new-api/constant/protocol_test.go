@@ -69,6 +69,24 @@ func TestAgnesProtocolsRegistration(t *testing.T) {
 	}
 }
 
+func TestWanYouProtocolsRegistration(t *testing.T) {
+	if got := ChannelBaseURLs[ChannelTypeWanYou]; got != "https://lxmone.xyz" {
+		t.Fatalf("unexpected WanYou base URL %q", got)
+	}
+	if got := GetChannelTypeName(ChannelTypeWanYou); got != "WanYou API" {
+		t.Fatalf("unexpected WanYou channel name %q", got)
+	}
+
+	imageProtocol, ok := GetProtocolDefinition(ProtocolWanYou)
+	if !ok || imageProtocol.APIType != APITypeWanYou || imageProtocol.Transport != ProtocolTransportRelay {
+		t.Fatalf("unexpected WanYou image protocol: %+v, %v", imageProtocol, ok)
+	}
+	videoProtocol, ok := GetProtocolDefinition(ProtocolTaskWanYou)
+	if !ok || videoProtocol.TaskPlatform != TaskPlatformWanYou || videoProtocol.Transport != ProtocolTransportTask {
+		t.Fatalf("unexpected WanYou video protocol: %+v, %v", videoProtocol, ok)
+	}
+}
+
 func TestProtocolRegistryReturnsDefensiveCopies(t *testing.T) {
 	first, ok := GetProtocolDefinition(ProtocolOpenAI)
 	if !ok {
