@@ -59,10 +59,12 @@ import (
 	taskvertex "github.com/QuantumNous/new-api/relay/channel/task/vertex"
 	taskVidu "github.com/QuantumNous/new-api/relay/channel/task/vidu"
 	taskvolcmediakit "github.com/QuantumNous/new-api/relay/channel/task/volcmediakit"
+	taskwanyou "github.com/QuantumNous/new-api/relay/channel/task/wanyou"
 	taskwuyinkeji "github.com/QuantumNous/new-api/relay/channel/task/wuyinkeji"
 	"github.com/QuantumNous/new-api/relay/channel/tencent"
 	"github.com/QuantumNous/new-api/relay/channel/vertex"
 	"github.com/QuantumNous/new-api/relay/channel/volcengine"
+	"github.com/QuantumNous/new-api/relay/channel/wanyou"
 	"github.com/QuantumNous/new-api/relay/channel/wuyinkeji"
 	"github.com/QuantumNous/new-api/relay/channel/xai"
 	"github.com/QuantumNous/new-api/relay/channel/xunfei"
@@ -171,6 +173,8 @@ func GetAdaptor(apiType int, protocolID string) channel.Adaptor {
 		return &openai.Adaptor{}
 	case constant.APITypeAgnes:
 		return &agnes.Adaptor{}
+	case constant.APITypeWanYou:
+		return &wanyou.Adaptor{}
 	}
 	return nil
 }
@@ -227,6 +231,8 @@ func GetTaskAdaptor(platform constant.TaskPlatform) channel.TaskAdaptor {
 		return &taskvolcmediakit.TaskAdaptor{}
 	case constant.TaskPlatformAgnes:
 		return &taskagnes.TaskAdaptor{}
+	case constant.TaskPlatformWanYou:
+		return &taskwanyou.TaskAdaptor{}
 	}
 	return nil
 }

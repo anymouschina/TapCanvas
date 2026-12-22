@@ -23,6 +23,7 @@ const (
 	TaskPlatformMagic666   TaskPlatform = ProtocolTaskMagic666
 	TaskPlatformMediaKit   TaskPlatform = ProtocolTaskMediaKit
 	TaskPlatformAgnes      TaskPlatform = ProtocolTaskAgnes
+	TaskPlatformWanYou     TaskPlatform = ProtocolTaskWanYou
 )
 
 const (
