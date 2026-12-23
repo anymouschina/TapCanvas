@@ -453,10 +453,7 @@ export async function requestEmailLoginCode(c: AppContext, email: string) {
 	const nowIso = new Date(now).toISOString();
 	const expiresAtIso = new Date(now + 10 * 60 * 1000).toISOString();
 
-	const isDebug = config.emailLoginDebug;
-	const host = (c.req.header("host") || "").toLowerCase();
-	const isLocalhost = host.includes("localhost") || host.includes("127.0.0.1");
-	const canReturnDevCode = isDebug || isLocalhost;
+	const canReturnDevCode = config.emailLoginDebug;
 
 	if (!isAliyunEmailConfigured(config)) {
 		if (!canReturnDevCode) {

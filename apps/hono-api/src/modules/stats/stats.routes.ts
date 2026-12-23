@@ -5,6 +5,7 @@ import type { AppContext } from "../../types";
 import { authMiddleware } from "../../middleware/auth";
 import { ensureVendorCallLogsSchema } from "../task/vendor-call-logs.repo";
 import { listApiRequestLogs } from "../observability/request-logs.repo";
+import { isAdminRequest } from "../team/team.service";
 import { getPrismaClient } from "../../platform/node/prisma";
 import {
 	HomepageVideoRankingConfigSchema,
@@ -111,27 +112,6 @@ async function computePromptEvolutionMetrics(
 	return { total, succeeded, failed, successRate, avgDurationMs };
 }
 
-function isLocalDevRequest(c: any): boolean {
-	try {
-		const url = new URL(c.req.url);
-		const host = url.hostname;
-		return (
-			host === "localhost" ||
-			host === "127.0.0.1" ||
-			host === "0.0.0.0" ||
-			host === "::1"
-		);
-	} catch {
-		return false;
-	}
-}
-
-function isAdmin(c: any): boolean {
-	if (isLocalDevRequest(c)) return true;
-	const auth = c.get("auth") as any;
-	return auth?.role === "admin";
-}
-
 async function hasUserColumn(c: any, column: string): Promise<boolean> {
 	void c;
 	void column;
@@ -188,14 +168,14 @@ statsRouter.post("/ping", async (c) => {
 });
 
 statsRouter.get("/rankings/skills", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	const userId = c.get("userId");
 	if (!userId) return c.json({ error: "Unauthorized" }, 401);
 	return c.json(await listSkillMarketplace(userId));
 });
 
 statsRouter.put("/rankings/skills", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	const userId = c.get("userId");
 	if (!userId) return c.json({ error: "Unauthorized" }, 401);
 	const body: unknown = await c.req.json().catch(() => null);
@@ -206,12 +186,12 @@ statsRouter.put("/rankings/skills", async (c) => {
 });
 
 statsRouter.get("/rankings/homepage-videos", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	return c.json(await getHomepageVideoRankingConfig());
 });
 
 statsRouter.put("/rankings/homepage-videos", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	const userId = c.get("userId");
 	if (!userId) return c.json({ error: "Unauthorized" }, 401);
 	const body: unknown = await c.req.json().catch(() => null);
@@ -222,12 +202,12 @@ statsRouter.put("/rankings/homepage-videos", async (c) => {
 });
 
 statsRouter.get("/rankings/homepage-video-moderation", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	return c.json(await getHomepageVideoModerationConfig());
 });
 
 statsRouter.put("/rankings/homepage-video-moderation", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	const userId = c.get("userId");
 	if (!userId) return c.json({ error: "Unauthorized" }, 401);
 	const body: unknown = await c.req.json().catch(() => null);
@@ -238,7 +218,7 @@ statsRouter.put("/rankings/homepage-video-moderation", async (c) => {
 });
 
 statsRouter.get("/", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 
 	const schemaErr = await ensureStatsSchema(c);
 	if (schemaErr) return schemaErr;
@@ -290,7 +270,7 @@ statsRouter.get("/", async (c) => {
 });
 
 statsRouter.get("/dau", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 
 	const schemaErr = await ensureStatsSchema(c);
 	if (schemaErr) return schemaErr;
@@ -333,7 +313,7 @@ statsRouter.get("/dau", async (c) => {
 });
 
 statsRouter.get("/vendors", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 
 	await ensureVendorCallLogsSchema(c.env.DB);
 
@@ -444,7 +424,7 @@ statsRouter.get("/vendors", async (c) => {
 
 
 statsRouter.get("/requests", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 
 	const rawDays = c.req.query("days");
 	const parsedDays = Number(rawDays ?? 7);
@@ -497,7 +477,7 @@ statsRouter.get("/requests", async (c) => {
 });
 
 statsRouter.post("/prompt-evolution/run", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	await ensurePromptEvolutionSchema(c);
 
 	const body = (await c.req.json().catch(() => ({}))) ?? {};
@@ -555,7 +535,7 @@ statsRouter.post("/prompt-evolution/run", async (c) => {
 });
 
 statsRouter.get("/prompt-evolution/runs", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	await ensurePromptEvolutionSchema(c);
 
 	const rawLimit = Number(c.req.query("limit") || 20);
@@ -592,7 +572,7 @@ statsRouter.get("/prompt-evolution/runs", async (c) => {
 });
 
 statsRouter.get("/prompt-evolution/runtime", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	await ensurePromptEvolutionSchema(c);
 
 	const row = await getPrismaClient().prompt_evolution_runtime.findUnique({
@@ -611,7 +591,7 @@ statsRouter.get("/prompt-evolution/runtime", async (c) => {
 });
 
 statsRouter.post("/prompt-evolution/publish", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	await ensurePromptEvolutionSchema(c);
 
 	const body = (await c.req.json().catch(() => ({}))) ?? {};
@@ -665,7 +645,7 @@ statsRouter.post("/prompt-evolution/publish", async (c) => {
 });
 
 statsRouter.post("/prompt-evolution/rollback", async (c) => {
-	if (!isAdmin(c)) return c.json({ error: "Forbidden" }, 403);
+	if (!isAdminRequest(c)) return c.json({ error: "Forbidden" }, 403);
 	await ensurePromptEvolutionSchema(c);
 
 	const body = (await c.req.json().catch(() => ({}))) ?? {};

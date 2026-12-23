@@ -6,11 +6,17 @@ const {
 	getTeamMembershipForUserInTeam,
 	getTeamById,
 	tryReserveTeamCreditsUpToAvailableOnce,
+	resolvePublicAssetBaseUrl,
 } = vi.hoisted(() => ({
 	getTeamMembershipByUserId: vi.fn(),
 	getTeamMembershipForUserInTeam: vi.fn(),
 	getTeamById: vi.fn(),
 	tryReserveTeamCreditsUpToAvailableOnce: vi.fn(),
+	resolvePublicAssetBaseUrl: vi.fn(() => "https://assets.example.com"),
+}));
+
+vi.mock("../asset/asset.publicBase", () => ({
+	resolvePublicAssetBaseUrl,
 }));
 
 vi.mock("./team.repo", async () => {
@@ -30,9 +36,8 @@ const PERSONAL_ID = "personal_user-1";
 
 /**
  * Build a context with a given activeTeamId. `auth.guest` defaults to false so
- * the resolver's guest short-circuit is not triggered. The URL is localhost so
- * the asset-hosting / publicApi billing guards in requireSufficientTeamCredits
- * are skipped, keeping these focused on team selection.
+ * the resolver's guest short-circuit is not triggered. Uses a loopback URL to
+ * confirm billing and asset-hosting guards cannot be bypassed via Host header.
  */
 function createContext(
 	activeTeamId: string | null,
@@ -58,6 +63,7 @@ beforeEach(() => {
 	);
 	getTeamMembershipByUserId.mockResolvedValue(null);
 	getTeamMembershipForUserInTeam.mockResolvedValue(null);
+	resolvePublicAssetBaseUrl.mockReturnValue("https://assets.example.com");
 	tryReserveTeamCreditsUpToAvailableOnce.mockImplementation(
 		async (_db: unknown, input: { targetAmount: number }) => ({
 			status: "reserved" as const,
@@ -101,6 +107,7 @@ describe("resolveBillingTeamId", () => {
 	it("does NOT bill a spoofed enterprise team the user is not a member of; falls back instead", async () => {
 		// Not a member of the spoofed team...
 		getTeamMembershipForUserInTeam.mockResolvedValue(null);
+	resolvePublicAssetBaseUrl.mockReturnValue("https://assets.example.com");
 		// ...but a member of a real team => fallback bills the real one.
 		getTeamMembershipByUserId.mockResolvedValue({ team_id: "team-real", role: "member" });
 
@@ -249,5 +256,34 @@ describe("requireSufficientTeamCredits honors the resolver", () => {
 			expect.anything(),
 			expect.objectContaining({ allowExistingReservation: true }),
 		);
+	});
+
+	it("rejects publicApi calls without a billing team even when Host/URL is localhost", async () => {
+		getTeamMembershipByUserId.mockResolvedValue(null);
+
+		await expect(
+			requireSufficientTeamCredits(
+				createContext(null, { guest: true, publicApi: true }),
+				"guest-1",
+				{ required: 10, taskKind: "chat" },
+			),
+		).rejects.toMatchObject({
+			status: 402,
+			code: "team_required",
+		});
+	});
+
+	it("rejects asset tasks without asset hosting even when Host/URL is localhost", async () => {
+		resolvePublicAssetBaseUrl.mockReturnValueOnce("");
+
+		await expect(
+			requireSufficientTeamCredits(createContext("personal"), "user-1", {
+				required: 10,
+				taskKind: "text_to_image",
+			}),
+		).rejects.toMatchObject({
+			status: 503,
+			code: "asset_hosting_required",
+		});
 	});
 });

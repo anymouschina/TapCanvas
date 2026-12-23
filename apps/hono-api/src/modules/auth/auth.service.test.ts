@@ -27,6 +27,7 @@ const {
 	bindReferrerOnRegister: vi.fn(async () => ({ bound: false, reason: "missing_ref_code" })),
 	prisma: {
 		email_login_codes: {
+			create: vi.fn(),
 			findFirst: vi.fn(),
 			update: vi.fn(),
 		},
@@ -74,15 +75,19 @@ vi.mock("../referral/referral.service", () => ({
 import {
 	exchangeGithubCode,
 	loginWithCredentials,
+	requestEmailLoginCode,
 	verifyEmailLoginCode,
 } from "./auth.service";
 import { createPasswordRecord } from "./password";
 
-function createContext(): AppContext {
+function createContext(headers?: Record<string, string>): AppContext {
+	const normalizedHeaders = new Map<string, string>(
+		Object.entries(headers ?? {}).map(([key, value]) => [key.toLowerCase(), value]),
+	);
 	return {
 		env: { JWT_SECRET: "test-secret" } as AppContext["env"],
 		req: {
-			header: () => undefined,
+			header: (name: string) => normalizedHeaders.get(name.toLowerCase()),
 			url: "https://example.com/auth/test",
 		} as unknown as AppContext["req"],
 		json: (body: unknown, status?: number) =>
@@ -262,6 +267,22 @@ describe("auth login bonus wiring", () => {
 			token: "mock-token",
 			user: expect.objectContaining({ login: "admin", hasPassword: true, role: "admin" }),
 		});
+	});
+
+	it("does not allow Host: localhost to bypass email service configuration check", async () => {
+		const res = await requestEmailLoginCode(
+			createContext({ host: "localhost" }),
+			"user@example.com",
+		);
+
+		expect(res).toBeInstanceOf(Response);
+		const response = res as Response;
+		expect(response.status).toBe(501);
+		expect(await response.json()).toMatchObject({
+			success: false,
+			code: "email_login_not_configured",
+		});
+		expect(prisma.email_login_codes.create).not.toHaveBeenCalled();
 	});
 
 });

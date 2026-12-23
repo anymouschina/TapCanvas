@@ -53,21 +53,6 @@ function readAuthContext(c: AppContext): AuthContextValue {
 	return auth as AuthContextValue;
 }
 
-function isLocalDevRequest(c: AppContext): boolean {
-	try {
-		const url = new URL(c.req.url);
-		const host = url.hostname;
-		return (
-			host === "localhost" ||
-			host === "127.0.0.1" ||
-			host === "0.0.0.0" ||
-			host === "::1"
-		);
-	} catch {
-		return false;
-	}
-}
-
 function isGuestRequest(c: AppContext): boolean {
 	try {
 		const auth = readAuthContext(c);
@@ -734,7 +719,7 @@ export async function requireSufficientTeamCredits(
 	if (!billableTeamId) {
 		// Public endpoints should always be billable by credits.
 		// Personal accounts are supported via personal credits; guest sessions must provide X-API-Key.
-		if (c.get("publicApi") === true && !isLocalDevRequest(c)) {
+		if (c.get("publicApi") === true) {
 			throw new AppError(
 				"未加入企业/团队也可以使用：请确保账号已有管理员分配、兑换码或邀请活动发放的可用积分。游客模式不赠送积分，可配置 X-API-Key 或先注册登录。",
 				{
@@ -760,7 +745,7 @@ export async function requireSufficientTeamCredits(
 	// Charged generations must have a durable delivery target before credits are reserved.
 	// Node deployments use the backend-proxied local asset directory when no object storage
 	// contract is configured; runtimes without either target fail before billing.
-	if (isAssetTask && !isLocalDevRequest(c)) {
+	if (isAssetTask) {
 		const publicAssetBase = resolvePublicAssetBaseUrl(c).trim();
 		const hasAssetHostingTarget = publicAssetBase.length > 0;
 		if (!hasAssetHostingTarget) {
