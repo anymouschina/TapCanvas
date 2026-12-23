@@ -123,6 +123,19 @@ func TestModelHubProtocolsRegistration(t *testing.T) {
 	}
 }
 
+func TestLooplingProtocolRegistration(t *testing.T) {
+	if got := ChannelBaseURLs[ChannelTypeLoopling]; got != "https://loopling.ai" {
+		t.Fatalf("unexpected loopling base URL %q", got)
+	}
+	if got := GetChannelTypeName(ChannelTypeLoopling); got != "loopling" {
+		t.Fatalf("unexpected loopling channel name %q", got)
+	}
+	protocol, ok := GetProtocolDefinition(ProtocolTaskLoopling)
+	if !ok || protocol.TaskPlatform != TaskPlatformLoopling || protocol.Transport != ProtocolTransportTask {
+		t.Fatalf("unexpected loopling protocol: %+v, %v", protocol, ok)
+	}
+}
+
 func TestProtocolRegistryReturnsDefensiveCopies(t *testing.T) {
 	first, ok := GetProtocolDefinition(ProtocolOpenAI)
 	if !ok {
