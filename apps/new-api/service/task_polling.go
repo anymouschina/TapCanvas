@@ -395,6 +395,11 @@ func updateVideoSingleTask(ctx context.Context, adaptor TaskPollingAdaptor, ch *
 
 	logger.LogDebug(ctx, fmt.Sprintf("updateVideoSingleTask response: %s", string(responseBody)))
 
+	// 保持任务原状态，下个周期继续轮询；持续失败由 sweepTimedOutTasks 收口
+	if IsTransientPollStatus(resp.StatusCode) {
+		return fmt.Errorf("upstream returned HTTP %d while polling task %s", resp.StatusCode, taskId)
+	}
+
 	snap := task.Snapshot()
 
 	taskResult := &relaycommon.TaskInfo{}
@@ -520,6 +525,12 @@ func updateVideoSingleTask(ctx context.Context, adaptor TaskPollingAdaptor, ch *
 	}
 
 	return nil
+}
+
+// IsTransientPollStatus 判断轮询响应的 HTTP 状态是否只说明上游暂时不可用（限流或服务端错误）。
+// 这类响应不代表任务本身的结果，不能交给 ParseTaskResult 判定成败。
+func IsTransientPollStatus(statusCode int) bool {
+	return statusCode == http.StatusTooManyRequests || statusCode >= http.StatusInternalServerError
 }
 
 func redactVideoResponseBody(body []byte) []byte {
