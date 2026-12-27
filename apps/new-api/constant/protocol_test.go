@@ -87,6 +87,24 @@ func TestWanYouProtocolsRegistration(t *testing.T) {
 	}
 }
 
+func TestHaryAIProtocolsRegistration(t *testing.T) {
+	if got := ChannelBaseURLs[ChannelTypeHaryAI]; got != "https://api.haryai.com" {
+		t.Fatalf("unexpected HaryAI base URL %q", got)
+	}
+	if got := GetChannelTypeName(ChannelTypeHaryAI); got != "HaryAI" {
+		t.Fatalf("unexpected HaryAI channel name %q", got)
+	}
+
+	imageProtocol, ok := GetProtocolDefinition(ProtocolHaryAI)
+	if !ok || imageProtocol.APIType != APITypeHaryAI || imageProtocol.Transport != ProtocolTransportRelay {
+		t.Fatalf("unexpected HaryAI image protocol: %+v, %v", imageProtocol, ok)
+	}
+	videoProtocol, ok := GetProtocolDefinition(ProtocolTaskHaryAI)
+	if !ok || videoProtocol.TaskPlatform != TaskPlatformHaryAI || videoProtocol.Transport != ProtocolTransportTask {
+		t.Fatalf("unexpected HaryAI video protocol: %+v, %v", videoProtocol, ok)
+	}
+}
+
 func TestProtocolRegistryReturnsDefensiveCopies(t *testing.T) {
 	first, ok := GetProtocolDefinition(ProtocolOpenAI)
 	if !ok {

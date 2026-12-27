@@ -81,6 +81,7 @@ const (
 	ChannelTypeAgnes          = 76 // Agnes AI image generation and asynchronous video tasks
 	ChannelTypeDroid          = 77 // Factory API key with explicit per-binding wire protocols
 	ChannelTypeWanYou         = 78 // WanYou API (lxmone.xyz) OpenAI-compatible image and unified async video gateway
+	ChannelTypeHaryAI         = 79 // HaryAI (haryai.com) OpenAI-compatible images and ModelArk/DashScope video tasks
 
 )
 
@@ -164,6 +165,7 @@ var ChannelBaseURLs = []string{
 	"https://api.agnes-ai.cn",                       //76 Agnes AI
 	"https://api.factory.ai",                        //77 Droid / Factory
 	"https://lxmone.xyz",                            //78 WanYou API
+	"https://api.haryai.com",                        //79 HaryAI
 }
 
 var ChannelTypeNames = map[int]string{
@@ -241,6 +243,7 @@ var ChannelTypeNames = map[int]string{
 	ChannelTypeAgnes:          "Agnes AI",
 	ChannelTypeDroid:          "Droid",
 	ChannelTypeWanYou:         "WanYou API",
+	ChannelTypeHaryAI:         "HaryAI",
 }
 
 func GetChannelTypeName(channelType int) string {
