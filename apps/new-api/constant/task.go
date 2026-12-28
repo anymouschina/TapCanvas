@@ -24,6 +24,7 @@ const (
 	TaskPlatformMediaKit   TaskPlatform = ProtocolTaskMediaKit
 	TaskPlatformAgnes      TaskPlatform = ProtocolTaskAgnes
 	TaskPlatformWanYou     TaskPlatform = ProtocolTaskWanYou
+	TaskPlatformModelHub   TaskPlatform = ProtocolTaskModelHub
 )
 
 const (

@@ -87,6 +87,24 @@ func TestWanYouProtocolsRegistration(t *testing.T) {
 	}
 }
 
+func TestModelHubProtocolsRegistration(t *testing.T) {
+	if got := ChannelBaseURLs[ChannelTypeModelHub]; got != "https://modelhub.cc" {
+		t.Fatalf("unexpected ModelHub base URL %q", got)
+	}
+	if got := GetChannelTypeName(ChannelTypeModelHub); got != "ModelHub" {
+		t.Fatalf("unexpected ModelHub channel name %q", got)
+	}
+
+	imageProtocol, ok := GetProtocolDefinition(ProtocolModelHub)
+	if !ok || imageProtocol.APIType != APITypeModelHub || imageProtocol.Transport != ProtocolTransportRelay {
+		t.Fatalf("unexpected ModelHub image protocol: %+v, %v", imageProtocol, ok)
+	}
+	videoProtocol, ok := GetProtocolDefinition(ProtocolTaskModelHub)
+	if !ok || videoProtocol.TaskPlatform != TaskPlatformModelHub || videoProtocol.Transport != ProtocolTransportTask {
+		t.Fatalf("unexpected ModelHub video protocol: %+v, %v", videoProtocol, ok)
+	}
+}
+
 func TestProtocolRegistryReturnsDefensiveCopies(t *testing.T) {
 	first, ok := GetProtocolDefinition(ProtocolOpenAI)
 	if !ok {
