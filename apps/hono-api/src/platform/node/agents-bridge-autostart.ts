@@ -54,7 +54,7 @@ function normalizeBaseUrl(raw: string): string {
 
 const DEEPSEEK_HARNESS_RUNTIME = "deepseek-harness";
 const DEEPSEEK_HARNESS_PROFILE = "sdk";
-const DEEPSEEK_HARNESS_UPSTREAM_VERSION = "0.1.2-alpha.2";
+const DEEPSEEK_HARNESS_UPSTREAM_VERSION = "0.4.0-rc.1";
 
 export function isDeepSeekHarnessHealthPayload(value: unknown): boolean {
 	if (!value || typeof value !== "object" || Array.isArray(value)) return false;

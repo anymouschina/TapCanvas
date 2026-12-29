@@ -17,7 +17,7 @@ pnpm -w install
 pnpm --filter agents build
 ```
 
-安装会下载官方 npm 发行包，核心版本固定为 `@deepseek-ai/dsh@0.1.2-alpha.2`，所有 DeepSeek Harness 接口包与插件保持同一版本线。当前版本要求 Node.js `^22.19.0` 或 `>=24.0.0`。
+安装会下载官方 npm 发行包，核心版本固定为 `@deepseek-ai/dsh@0.4.0-rc.1`，所有 DeepSeek Harness 接口包与插件保持同一版本线。当前版本要求 Node.js `^22.19.0` 或 `>=24.0.0`。
 
 这里不会额外 clone 或 vendor GitHub 源码。GitHub 仓库是上游开发源，TapCanvas 运行时消费其带版本的官方 npm 产物。
 

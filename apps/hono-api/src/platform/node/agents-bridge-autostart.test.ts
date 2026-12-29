@@ -32,14 +32,14 @@ describe("agents bridge runtime identity", () => {
 			ok: true,
 			runtime: "deepseek-harness",
 			profile: "sdk",
-			upstreamVersion: "0.1.2-alpha.2",
+			upstreamVersion: "0.4.0-rc.1",
 		})).toBe(true);
 		expect(isDeepSeekHarnessHealthPayload({ ok: true })).toBe(false);
 		expect(isDeepSeekHarnessHealthPayload({
 			ok: true,
 			runtime: "agents-cli",
 			profile: "code",
-			upstreamVersion: "0.1.2-alpha.2",
+			upstreamVersion: "0.4.0-rc.1",
 		})).toBe(false);
 		expect(isDeepSeekHarnessHealthPayload({
 			ok: true,

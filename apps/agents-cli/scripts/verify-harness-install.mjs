@@ -5,9 +5,9 @@ const require = createRequire(import.meta.url);
 const manifestPath = require.resolve("@deepseek-ai/dsh/package.json");
 const manifest = require(manifestPath);
 
-if (manifest.version !== "0.1.2-alpha.2") {
+if (manifest.version !== "0.4.0-rc.1") {
   throw new Error(
-    `DeepSeek Harness version mismatch: expected 0.1.2-alpha.2, received ${String(manifest.version)}`,
+    `DeepSeek Harness version mismatch: expected 0.4.0-rc.1, received ${String(manifest.version)}`,
   );
 }
 

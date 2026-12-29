@@ -21,8 +21,8 @@
     "node": "^22.19.0 || >=24.0.0"
   },
   "dependencies": {
-    "@deepseek-ai/dsh": "0.1.2-alpha.2",
-    "@deepseek-ai/dsh-sdk-client": "0.1.2-alpha.2",
+    "@deepseek-ai/dsh": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-sdk-client": "0.4.0-rc.1",
     "commander": "^12.1.0",
     "dotenv": "^16.6.1",
     "js-yaml": "4.3.2"
