@@ -54,6 +54,7 @@ var imageResolutionTiers = map[string]string{
 
 type Adaptor struct {
 	openai.Adaptor
+	useCompositions bool
 }
 
 type imagePayload struct {
@@ -94,11 +95,11 @@ func (a *Adaptor) SetupRequestHeader(c *gin.Context, header *http.Header, info *
 
 func (a *Adaptor) GetRequestURL(info *relaycommon.RelayInfo) (string, error) {
 	root := normalizeRoot(info.ChannelBaseUrl)
-	switch info.RelayMode {
-	case relayconstant.RelayModeImagesGenerations:
-		return root + generationsPath, nil
-	case relayconstant.RelayModeImagesEdits:
+	switch {
+	case info.RelayMode == relayconstant.RelayModeImagesEdits || a.useCompositions:
 		return root + compositionsPath, nil
+	case info.RelayMode == relayconstant.RelayModeImagesGenerations:
+		return root + generationsPath, nil
 	default:
 		return a.Adaptor.GetRequestURL(info)
 	}
@@ -143,8 +144,9 @@ func (a *Adaptor) ConvertImageRequest(c *gin.Context, info *relaycommon.RelayInf
 		return nil, errors.New("modelhub: image edits require at least one reference image")
 	}
 	if len(refs) > 0 && info.RelayMode == relayconstant.RelayModeImagesGenerations {
-		// Route generation calls that include reference images to /v1/images/compositions.
-		info.RelayMode = relayconstant.RelayModeImagesEdits
+		// Route generation calls that include reference images to /v1/images/compositions
+		// without mutating shared info.RelayMode across channel retries.
+		a.useCompositions = true
 	}
 
 	ratio, resolution := resolveImageRatioAndResolution(request)

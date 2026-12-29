@@ -1,6 +1,6 @@
 # ModelHub (`modelhub.cc`) channel
 
-The ModelHub channel exposes asynchronous video and image generation models served by [ModelHub](https://modelhub.cc/en/quick-start?utm_source=tapcanvas&utm_medium=oss_plugin) through New API's standard OpenAI-compatible contracts (`ChannelTypeModelHub = 79`).
+The ModelHub channel exposes asynchronous video and image generation models served by [ModelHub](https://modelhub.cc/en/quick-start?utm_source=tapcanvas&utm_medium=oss_plugin) through New API's standard OpenAI-compatible contracts (`ChannelTypeModelHub = 80`).
 
 - Default base URL: `https://modelhub.cc` (a trailing `/v1` is normalized automatically).
 - Authentication: `Authorization: Bearer <API_KEY>` ([Quick Start / API Key (EN)](https://modelhub.cc/en/quick-start?utm_source=tapcanvas&utm_medium=oss_plugin) · [快速开始 (ZH)](https://modelhub.cc/quick-start?utm_source=tapcanvas&utm_medium=oss_plugin)).

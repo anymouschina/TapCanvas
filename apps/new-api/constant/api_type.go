@@ -50,6 +50,7 @@ const (
 	APITypeFlow2API
 	APITypeAgnes
 	APITypeWanYou
+	APITypeHaryAI
 	APITypeModelHub
 	APITypeDummy // this one is only for count, do not add any channel after this
 )

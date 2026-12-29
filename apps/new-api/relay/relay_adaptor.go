@@ -22,6 +22,7 @@ import (
 	"github.com/QuantumNous/new-api/relay/channel/droid"
 	"github.com/QuantumNous/new-api/relay/channel/evolink"
 	"github.com/QuantumNous/new-api/relay/channel/gemini"
+	"github.com/QuantumNous/new-api/relay/channel/haryai"
 	"github.com/QuantumNous/new-api/relay/channel/jimeng"
 	"github.com/QuantumNous/new-api/relay/channel/jina"
 	"github.com/QuantumNous/new-api/relay/channel/kiro"
@@ -50,6 +51,7 @@ import (
 	taskfunai "github.com/QuantumNous/new-api/relay/channel/task/funai"
 	taskGemini "github.com/QuantumNous/new-api/relay/channel/task/gemini"
 	"github.com/QuantumNous/new-api/relay/channel/task/hailuo"
+	taskharyai "github.com/QuantumNous/new-api/relay/channel/task/haryai"
 	taskheyroute "github.com/QuantumNous/new-api/relay/channel/task/heyroute"
 	taskjimeng "github.com/QuantumNous/new-api/relay/channel/task/jimeng"
 	"github.com/QuantumNous/new-api/relay/channel/task/kling"
@@ -177,6 +179,8 @@ func GetAdaptor(apiType int, protocolID string) channel.Adaptor {
 		return &agnes.Adaptor{}
 	case constant.APITypeWanYou:
 		return &wanyou.Adaptor{}
+	case constant.APITypeHaryAI:
+		return &haryai.Adaptor{}
 	case constant.APITypeModelHub:
 		return &modelhub.Adaptor{}
 	}
@@ -237,6 +241,8 @@ func GetTaskAdaptor(platform constant.TaskPlatform) channel.TaskAdaptor {
 		return &taskagnes.TaskAdaptor{}
 	case constant.TaskPlatformWanYou:
 		return &taskwanyou.TaskAdaptor{}
+	case constant.TaskPlatformHaryAI:
+		return &taskharyai.TaskAdaptor{}
 	case constant.TaskPlatformModelHub:
 		return &taskmodelhub.TaskAdaptor{}
 	}

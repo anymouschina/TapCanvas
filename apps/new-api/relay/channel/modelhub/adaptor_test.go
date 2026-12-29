@@ -84,14 +84,15 @@ func TestConvertImageRequestMapsVerifiedFieldsAndRoutesReferencesToCompositions(
 		},
 	}
 
+	adaptor := &Adaptor{}
 	info := testImageInfo("https://modelhub.cc", "seedream-5.5-future", relayconstant.RelayModeImagesGenerations)
-	converted, err := (&Adaptor{}).ConvertImageRequest(
+	converted, err := adaptor.ConvertImageRequest(
 		testImageContext("/v1/images/generations"),
 		info,
 		req,
 	)
 	require.NoError(t, err)
-	require.Equal(t, relayconstant.RelayModeImagesEdits, info.RelayMode)
+	require.Equal(t, relayconstant.RelayModeImagesGenerations, info.RelayMode)
 
 	payload, ok := converted.(imagePayload)
 	require.True(t, ok)
@@ -105,7 +106,7 @@ func TestConvertImageRequestMapsVerifiedFieldsAndRoutesReferencesToCompositions(
 	require.Equal(t, "url", payload.ResponseFormat)
 	require.Equal(t, []string{"https://example.com/product.png"}, payload.Images)
 
-	requestURL, err := (&Adaptor{}).GetRequestURL(info)
+	requestURL, err := adaptor.GetRequestURL(info)
 	require.NoError(t, err)
 	require.Equal(t, "https://modelhub.cc/v1/images/compositions", requestURL)
 }
