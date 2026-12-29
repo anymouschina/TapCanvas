@@ -23,6 +23,7 @@ import (
 	"github.com/QuantumNous/new-api/relay/channel/evolink"
 	"github.com/QuantumNous/new-api/relay/channel/gemini"
 	"github.com/QuantumNous/new-api/relay/channel/haryai"
+	"github.com/QuantumNous/new-api/relay/channel/imagineart"
 	"github.com/QuantumNous/new-api/relay/channel/jimeng"
 	"github.com/QuantumNous/new-api/relay/channel/jina"
 	"github.com/QuantumNous/new-api/relay/channel/kiro"
@@ -53,6 +54,7 @@ import (
 	"github.com/QuantumNous/new-api/relay/channel/task/hailuo"
 	taskharyai "github.com/QuantumNous/new-api/relay/channel/task/haryai"
 	taskheyroute "github.com/QuantumNous/new-api/relay/channel/task/heyroute"
+	taskimagineart "github.com/QuantumNous/new-api/relay/channel/task/imagineart"
 	taskjimeng "github.com/QuantumNous/new-api/relay/channel/task/jimeng"
 	"github.com/QuantumNous/new-api/relay/channel/task/kling"
 	taskmagic666 "github.com/QuantumNous/new-api/relay/channel/task/magic666"
@@ -183,6 +185,8 @@ func GetAdaptor(apiType int, protocolID string) channel.Adaptor {
 		return &haryai.Adaptor{}
 	case constant.APITypeModelHub:
 		return &modelhub.Adaptor{}
+	case constant.APITypeImagineArt:
+		return &imagineart.Adaptor{}
 	}
 	return nil
 }
@@ -245,6 +249,8 @@ func GetTaskAdaptor(platform constant.TaskPlatform) channel.TaskAdaptor {
 		return &taskharyai.TaskAdaptor{}
 	case constant.TaskPlatformModelHub:
 		return &taskmodelhub.TaskAdaptor{}
+	case constant.TaskPlatformImagineArt:
+		return &taskimagineart.TaskAdaptor{}
 	}
 	return nil
 }

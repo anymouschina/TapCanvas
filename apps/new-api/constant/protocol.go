@@ -83,6 +83,11 @@ const (
 )
 
 const (
+	ProtocolImagineArt     = "imagineart"
+	ProtocolTaskImagineArt = "task.imagineart"
+)
+
+const (
 	ProtocolDroidAnthropic = "droid-anthropic"
 	ProtocolDroidResponses = "droid-responses"
 	ProtocolDroidChat      = "droid-chat"
@@ -213,6 +218,8 @@ var protocolDefinitions = []ProtocolDefinition{
 		[]EndpointType{EndpointTypeImageGeneration}, ChannelTypeHaryAI),
 	relayProtocol(ProtocolModelHub, "ModelHub Images", "ModelHub", "ModelHub (modelhub.cc) image generation and composition exposed through the standard OpenAI Images contract.", APITypeModelHub, false,
 		[]EndpointType{EndpointTypeImageGeneration}, ChannelTypeModelHub),
+	relayProtocol(ProtocolImagineArt, "ImagineArt Images", "ImagineArt", "ImagineArt (api.imagine.art) asynchronous image generation exposed through the standard OpenAI Images contract.", APITypeImagineArt, false,
+		[]EndpointType{EndpointTypeImageGeneration}, ChannelTypeImagineArt),
 	withProtocolOptions(
 		relayProtocol(ProtocolFlow2API, "Flow2API Image Chat", "OpenAI", "Flow2API image generation over OpenAI Chat Completions, including deterministic aspect-ratio and resolution model variants.", APITypeFlow2API, false,
 			[]EndpointType{EndpointTypeOpenAI, EndpointTypeImageGeneration}, ChannelTypeGemini),
@@ -352,6 +359,7 @@ var protocolDefinitions = []ProtocolDefinition{
 	taskProtocol(ProtocolTaskWanYou, "WanYou Video Task", "WanYou", "WanYou API (lxmone.xyz) unified asynchronous video protocol (Seedance 2.5/2.0, Wan 3.0, MiniMax H3, Kling 4.5, PixVerse V7, Muse 2, Gemini Omni, Grok 1.5).", TaskPlatformWanYou, ChannelTypeWanYou),
 	taskProtocol(ProtocolTaskHaryAI, "HaryAI Video Task", "HaryAI", "HaryAI (haryai.com) asynchronous video tasks: Seedance and Kling in the ModelArk format, HappyWan and Wan in the DashScope format.", TaskPlatformHaryAI, ChannelTypeHaryAI),
 	taskProtocol(ProtocolTaskModelHub, "ModelHub Video Task", "ModelHub", "ModelHub (modelhub.cc) asynchronous video protocol (Seedance 2.6/2.5/2.0, Kling 4.5 Preview, HappyWan).", TaskPlatformModelHub, ChannelTypeModelHub),
+	taskProtocol(ProtocolTaskImagineArt, "ImagineArt Video Task", "ImagineArt", "ImagineArt (api.imagine.art) asynchronous video generation exposed through the standard OpenAI Videos contract.", TaskPlatformImagineArt, ChannelTypeImagineArt),
 	nativeProtocol(ProtocolNativeMJ, "Midjourney Native", "Midjourney", "Midjourney proxy routes handled by the native relay.", ChannelTypeMidjourney, ChannelTypeMidjourneyPlus),
 }
 

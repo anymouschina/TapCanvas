@@ -123,6 +123,24 @@ func TestModelHubProtocolsRegistration(t *testing.T) {
 	}
 }
 
+func TestImagineArtProtocolsRegistration(t *testing.T) {
+	if got := ChannelBaseURLs[ChannelTypeImagineArt]; got != "https://api.imagine.art" {
+		t.Fatalf("unexpected ImagineArt base URL %q", got)
+	}
+	if got := GetChannelTypeName(ChannelTypeImagineArt); got != "ImagineArt" {
+		t.Fatalf("unexpected ImagineArt channel name %q", got)
+	}
+
+	imageProtocol, ok := GetProtocolDefinition(ProtocolImagineArt)
+	if !ok || imageProtocol.APIType != APITypeImagineArt || imageProtocol.Transport != ProtocolTransportRelay {
+		t.Fatalf("unexpected ImagineArt image protocol: %+v, %v", imageProtocol, ok)
+	}
+	videoProtocol, ok := GetProtocolDefinition(ProtocolTaskImagineArt)
+	if !ok || videoProtocol.TaskPlatform != TaskPlatformImagineArt || videoProtocol.Transport != ProtocolTransportTask {
+		t.Fatalf("unexpected ImagineArt video protocol: %+v, %v", videoProtocol, ok)
+	}
+}
+
 func TestProtocolRegistryReturnsDefensiveCopies(t *testing.T) {
 	first, ok := GetProtocolDefinition(ProtocolOpenAI)
 	if !ok {
