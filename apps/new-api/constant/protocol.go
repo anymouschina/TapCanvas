@@ -51,6 +51,7 @@ const (
 	ProtocolAgnes         = "agnes"
 	ProtocolWanYou        = "wanyou"
 	ProtocolHaryAI        = "haryai"
+	ProtocolModelHub      = "modelhub"
 	ProtocolXinference    = "xinference"
 	ProtocolDeepSeek      = "deepseek"
 	ProtocolZhipuV4       = "zhipu-v4"
@@ -77,6 +78,7 @@ const (
 	ProtocolTaskAgnes     = "task.agnes"
 	ProtocolTaskWanYou    = "task.wanyou"
 	ProtocolTaskHaryAI    = "task.haryai"
+	ProtocolTaskModelHub  = "task.modelhub"
 	ProtocolNativeMJ      = "native.midjourney"
 )
 
@@ -209,6 +211,8 @@ var protocolDefinitions = []ProtocolDefinition{
 		[]EndpointType{EndpointTypeImageGeneration}, ChannelTypeWanYou),
 	relayProtocol(ProtocolHaryAI, "HaryAI OpenAI Images", "OpenAI", "HaryAI (haryai.com) image generation and editing exposed through the standard OpenAI Images contract.", APITypeHaryAI, false,
 		[]EndpointType{EndpointTypeImageGeneration}, ChannelTypeHaryAI),
+	relayProtocol(ProtocolModelHub, "ModelHub Images", "ModelHub", "ModelHub (modelhub.cc) image generation and composition exposed through the standard OpenAI Images contract.", APITypeModelHub, false,
+		[]EndpointType{EndpointTypeImageGeneration}, ChannelTypeModelHub),
 	withProtocolOptions(
 		relayProtocol(ProtocolFlow2API, "Flow2API Image Chat", "OpenAI", "Flow2API image generation over OpenAI Chat Completions, including deterministic aspect-ratio and resolution model variants.", APITypeFlow2API, false,
 			[]EndpointType{EndpointTypeOpenAI, EndpointTypeImageGeneration}, ChannelTypeGemini),
@@ -347,6 +351,7 @@ var protocolDefinitions = []ProtocolDefinition{
 	taskProtocol(ProtocolTaskAgnes, "Agnes OpenAI Video Task", "OpenAI", "Agnes asynchronous video generation exposed through the standard OpenAI Videos contract.", TaskPlatformAgnes, ChannelTypeAgnes),
 	taskProtocol(ProtocolTaskWanYou, "WanYou Video Task", "WanYou", "WanYou API (lxmone.xyz) unified asynchronous video protocol (Seedance 2.5/2.0, Wan 3.0, MiniMax H3, Kling 4.5, PixVerse V7, Muse 2, Gemini Omni, Grok 1.5).", TaskPlatformWanYou, ChannelTypeWanYou),
 	taskProtocol(ProtocolTaskHaryAI, "HaryAI Video Task", "HaryAI", "HaryAI (haryai.com) asynchronous video tasks: Seedance and Kling in the ModelArk format, HappyWan and Wan in the DashScope format.", TaskPlatformHaryAI, ChannelTypeHaryAI),
+	taskProtocol(ProtocolTaskModelHub, "ModelHub Video Task", "ModelHub", "ModelHub (modelhub.cc) asynchronous video protocol (Seedance 2.6/2.5/2.0, Kling 4.5 Preview, HappyWan).", TaskPlatformModelHub, ChannelTypeModelHub),
 	nativeProtocol(ProtocolNativeMJ, "Midjourney Native", "Midjourney", "Midjourney proxy routes handled by the native relay.", ChannelTypeMidjourney, ChannelTypeMidjourneyPlus),
 }
 

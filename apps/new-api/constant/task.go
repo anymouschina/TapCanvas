@@ -25,6 +25,7 @@ const (
 	TaskPlatformAgnes      TaskPlatform = ProtocolTaskAgnes
 	TaskPlatformWanYou     TaskPlatform = ProtocolTaskWanYou
 	TaskPlatformHaryAI     TaskPlatform = ProtocolTaskHaryAI
+	TaskPlatformModelHub   TaskPlatform = ProtocolTaskModelHub
 )
 
 const (
