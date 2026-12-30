@@ -83,6 +83,7 @@ const (
 	ChannelTypeWanYou         = 78 // WanYou API (lxmone.xyz) OpenAI-compatible image and unified async video gateway
 	ChannelTypeHaryAI         = 79 // HaryAI (haryai.com) OpenAI-compatible images and ModelArk/DashScope video tasks
 	ChannelTypeModelHub       = 80 // ModelHub (modelhub.cc) Seedance / Kling / HappyWan async video and image gateway
+	ChannelTypeLoopling       = 81 // loopling (loopling.ai) asynchronous video API
 
 )
 
@@ -168,6 +169,7 @@ var ChannelBaseURLs = []string{
 	"https://lxmone.xyz",                            //78 WanYou API
 	"https://api.haryai.com",                        //79 HaryAI
 	"https://modelhub.cc",                           //80 ModelHub
+	"https://loopling.ai",                           //81 loopling
 }
 
 var ChannelTypeNames = map[int]string{
@@ -247,6 +249,7 @@ var ChannelTypeNames = map[int]string{
 	ChannelTypeWanYou:         "WanYou API",
 	ChannelTypeHaryAI:         "HaryAI",
 	ChannelTypeModelHub:       "ModelHub",
+	ChannelTypeLoopling:       "loopling",
 }
 
 func GetChannelTypeName(channelType int) string {
