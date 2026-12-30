@@ -10,12 +10,14 @@ import (
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/QuantumNous/new-api/service"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )
 
 func init() {
 	gin.SetMode(gin.TestMode)
+	service.InitHttpClient()
 }
 
 func TestBuildSubmitPayloadHappyWanTextToVideoPreservesExplicitFalseAudio(t *testing.T) {
@@ -262,4 +264,63 @@ func TestConvertToOpenAIVideoCarriesResultURL(t *testing.T) {
 	require.Equal(t, "task_123", decoded["id"])
 	metadata, _ := decoded["metadata"].(map[string]any)
 	require.Equal(t, "https://cdn.example.com/v.mp4", metadata["url"])
+}
+
+func TestDoRequestNormalizes202AcceptedToOK(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.Equal(t, "/v1/video/generate", r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = w.Write([]byte(`{"status":"success","data":{"id":"gen_202","status":"processing"}}`))
+	}))
+	defer server.Close()
+
+	recorder := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(recorder)
+	ctx.Request = httptest.NewRequest(http.MethodPost, "/v1/videos", strings.NewReader(`{}`))
+	info := &relaycommon.RelayInfo{
+		OriginModelName: modelHappyWan,
+		ChannelMeta:     &relaycommon.ChannelMeta{ChannelBaseUrl: server.URL, ApiKey: "test-key"},
+		TaskRelayInfo:   &relaycommon.TaskRelayInfo{PublicTaskID: "task_123"},
+	}
+	adaptor := &TaskAdaptor{}
+	adaptor.Init(info)
+	resp, err := adaptor.DoRequest(ctx, info, strings.NewReader(`{"model":"happy-wan"}`))
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	// RelayTaskSubmit rejects anything but 200; the accepted, billed job
+	// must reach DoResponse instead of being discarded as a failure.
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+	taskID, _, taskErr := adaptor.DoResponse(ctx, resp, info)
+	require.Nil(t, taskErr)
+	require.Equal(t, "gen_202", taskID)
+}
+
+func TestParseTaskResultUnknownStatusWithMessageKeepsPolling(t *testing.T) {
+	t.Parallel()
+	adaptor := &TaskAdaptor{}
+	for _, body := range []string{
+		`{"status":"error","message":"upstream hiccup","data":{"id":"gen_1","status":""}}`,
+		`{"status":"success","data":{"id":"gen_1","status":"melted","message":"odd state"}}`,
+		`{"status":"error","message":"no data at all"}`,
+	} {
+		info, err := adaptor.ParseTaskResult([]byte(body))
+		require.Nil(t, info, body)
+		require.ErrorContains(t, err, "unknown status", body)
+	}
+}
+
+func TestValidateRequestUsesMappedModel(t *testing.T) {
+	recorder := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(recorder)
+	body := `{"model":"studio-video","prompt":"x","images":["https://example.com/a.png"]}`
+	ctx.Request = httptest.NewRequest(http.MethodPost, "/v1/videos", strings.NewReader(body))
+	ctx.Request.Header.Set("Content-Type", "application/json")
+	// The client-facing name maps to the text-to-video model, which takes
+	// no reference media; validation must use the mapped spec.
+	ctx.Set("model_mapping", `{"studio-video":"happy-wan"}`)
+	info := &relaycommon.RelayInfo{OriginModelName: "studio-video", TaskRelayInfo: &relaycommon.TaskRelayInfo{}}
+	taskErr := (&TaskAdaptor{}).ValidateRequestAndSetAction(ctx, info)
+	require.NotNil(t, taskErr)
+	require.Contains(t, taskErr.Message, "takes no reference media")
 }

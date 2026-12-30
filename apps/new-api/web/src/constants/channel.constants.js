@@ -249,6 +249,8 @@ export const CHANNEL_OPTIONS = [
     label: 'AI Studio To API',
   },
   { value: 77, color: 'grey', label: 'Droid (Factory API Key)' },
+  { value: 81, color: 'blue', label: 'loopling' },
+  { value: 82, color: 'purple', label: 'ImagineArt' },
 ];
 
 // Channel types that support upstream model list fetching in UI.

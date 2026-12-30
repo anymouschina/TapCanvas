@@ -27,6 +27,7 @@ const (
 	TaskPlatformHaryAI     TaskPlatform = ProtocolTaskHaryAI
 	TaskPlatformModelHub   TaskPlatform = ProtocolTaskModelHub
 	TaskPlatformImagineArt TaskPlatform = ProtocolTaskImagineArt
+	TaskPlatformLoopling   TaskPlatform = ProtocolTaskLoopling
 )
 
 const (

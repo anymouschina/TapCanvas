@@ -23,6 +23,7 @@ import (
 	imagineartimage "github.com/QuantumNous/new-api/relay/channel/imagineart"
 	taskcommon "github.com/QuantumNous/new-api/relay/channel/task/taskcommon"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/QuantumNous/new-api/relay/helper"
 	"github.com/QuantumNous/new-api/service"
 	"github.com/gin-gonic/gin"
 )
@@ -50,8 +51,17 @@ var ModelList = []string{
 	modelFrame,
 }
 
-var happyWanRatios = map[string]struct{}{
-	"16:9": {}, "4:3": {}, "1:1": {}, "3:4": {}, "9:16": {}, "21:9": {}, "adaptive": {},
+// happyWanRatios is ordered so pixelSpec tie-breaks are deterministic:
+// on an exact tie the earlier ratio wins.
+var happyWanRatios = []string{"16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"}
+
+func isHappyWanRatio(ratio string) bool {
+	for _, candidate := range happyWanRatios {
+		if candidate == ratio {
+			return true
+		}
+	}
+	return false
 }
 
 type TaskAdaptor struct {
@@ -69,7 +79,22 @@ func (a *TaskAdaptor) ValidateRequestAndSetAction(c *gin.Context, info *relaycom
 	if taskErr := relaycommon.ValidateBasicTaskRequest(c, info, constant.TaskActionGenerate); taskErr != nil {
 		return taskErr
 	}
-	if _, err := a.buildPayload(c, info); err != nil {
+	// RelayTaskSubmit applies the channel model_mapping after validation,
+	// so validate against the mapped upstream model, not the name the
+	// client sent, or a mapped channel is checked against the wrong spec.
+	req, err := relaycommon.GetTaskRequest(c)
+	if err != nil {
+		return service.TaskErrorWrapperLocal(err, "invalid_request", http.StatusBadRequest)
+	}
+	originModel := strings.TrimSpace(info.OriginModelName)
+	if originModel == "" {
+		originModel = strings.TrimSpace(req.Model)
+	}
+	mappedModel, _, err := helper.MapModelName(c.GetString("model_mapping"), originModel)
+	if err != nil {
+		return service.TaskErrorWrapperLocal(err, "model_mapping_failed", http.StatusBadRequest)
+	}
+	if _, err := buildSubmitPayload(mappedModel, req); err != nil {
 		return service.TaskErrorWrapperLocal(err, "invalid_request", http.StatusBadRequest)
 	}
 	return nil
@@ -110,6 +135,11 @@ func (a *TaskAdaptor) DoRequest(c *gin.Context, info *relaycommon.RelayInfo, req
 			Header:     make(http.Header),
 			Body:       io.NopCloser(strings.NewReader(message)),
 		}, nil
+	}
+	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+		// ImagineArt answers 202 Accepted; RelayTaskSubmit only accepts
+		// 200, and failing there would discard an already billed job.
+		resp.StatusCode = http.StatusOK
 	}
 	if resp.StatusCode >= http.StatusInternalServerError && resp.StatusCode != http.StatusServiceUnavailable {
 		resp.StatusCode = http.StatusGatewayTimeout
@@ -260,8 +290,11 @@ func (a *TaskAdaptor) ParseTaskResult(body []byte) (*relaycommon.TaskInfo, error
 		}
 		return &relaycommon.TaskInfo{Status: model.TaskStatusFailure, Progress: taskcommon.ProgressComplete, Reason: reason}, nil
 	default:
+		// An empty or unrecognized status is not a terminal state, even
+		// when the envelope carries a message: returning an error keeps
+		// the poller polling instead of failing a live generation.
 		if message := polled.failureMessage(); message != "" {
-			return &relaycommon.TaskInfo{Status: model.TaskStatusFailure, Progress: taskcommon.ProgressComplete, Reason: message}, nil
+			return nil, fmt.Errorf("imagineart: generation returned unknown status %q: %s", polled.state(), message)
 		}
 		return nil, fmt.Errorf("imagineart: generation returned unknown status %q", polled.state())
 	}
@@ -450,7 +483,7 @@ func applyHappyWanSpec(input map[string]any, modelName, prompt, resolution strin
 		input["duration"] = duration
 	}
 	if ratio != "" {
-		if _, ok := happyWanRatios[ratio]; !ok {
+		if !isHappyWanRatio(ratio) {
 			return fmt.Errorf("imagineart %s: unsupported aspect_ratio %q", modelName, ratio)
 		}
 		input["aspect_ratio"] = ratio
@@ -658,7 +691,7 @@ func pixelSpec(size string) (string, string, error) {
 	}
 	ratio := "16:9"
 	best := 1e9
-	for candidate := range happyWanRatios {
+	for _, candidate := range happyWanRatios {
 		if candidate == "adaptive" {
 			continue
 		}

@@ -79,6 +79,7 @@ const (
 	ProtocolTaskWanYou    = "task.wanyou"
 	ProtocolTaskHaryAI    = "task.haryai"
 	ProtocolTaskModelHub  = "task.modelhub"
+	ProtocolTaskLoopling  = "task.loopling"
 	ProtocolNativeMJ      = "native.midjourney"
 )
 
@@ -360,6 +361,7 @@ var protocolDefinitions = []ProtocolDefinition{
 	taskProtocol(ProtocolTaskHaryAI, "HaryAI Video Task", "HaryAI", "HaryAI (haryai.com) asynchronous video tasks: Seedance and Kling in the ModelArk format, HappyWan and Wan in the DashScope format.", TaskPlatformHaryAI, ChannelTypeHaryAI),
 	taskProtocol(ProtocolTaskModelHub, "ModelHub Video Task", "ModelHub", "ModelHub (modelhub.cc) asynchronous video protocol (Seedance 2.6/2.5/2.0, Kling 4.5 Preview, HappyWan).", TaskPlatformModelHub, ChannelTypeModelHub),
 	taskProtocol(ProtocolTaskImagineArt, "ImagineArt Video Task", "ImagineArt", "ImagineArt (api.imagine.art) asynchronous video generation exposed through the standard OpenAI Videos contract.", TaskPlatformImagineArt, ChannelTypeImagineArt),
+	taskProtocol(ProtocolTaskLoopling, "loopling Video Task", "loopling", "loopling (loopling.ai) asynchronous video protocol.", TaskPlatformLoopling, ChannelTypeLoopling),
 	nativeProtocol(ProtocolNativeMJ, "Midjourney Native", "Midjourney", "Midjourney proxy routes handled by the native relay.", ChannelTypeMidjourney, ChannelTypeMidjourneyPlus),
 }
 

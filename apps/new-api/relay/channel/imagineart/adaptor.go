@@ -57,10 +57,21 @@ var (
 )
 
 type imageSpec struct {
-	ratios   map[string]struct{}
+	// ratios is ordered so nearestRatio tie-breaks are deterministic:
+	// on an exact tie the earlier ratio wins.
+	ratios   []string
 	style    bool
 	maxRefs  int
 	needRefs bool
+}
+
+func (s imageSpec) supportsRatio(ratio string) bool {
+	for _, candidate := range s.ratios {
+		if candidate == ratio {
+			return true
+		}
+	}
+	return false
 }
 
 func ratioSet(ratios ...string) map[string]struct{} {
@@ -75,19 +86,19 @@ func ratioSet(ratios ...string) map[string]struct{} {
 // GET https://api.imagine.art/v1/models, checked 2026-12-29.
 var imageSpecs = map[string]imageSpec{
 	"imagineart-2.0": {
-		ratios: ratioSet("1:1", "9:16", "16:9", "4:3", "3:4", "2:3", "3:2", "21:9", "4:5", "5:4"),
+		ratios: []string{"1:1", "9:16", "16:9", "4:3", "3:4", "2:3", "3:2", "21:9", "4:5", "5:4"},
 	},
 	"imagineart-2.0-edit": {
-		ratios:   ratioSet("auto", "1:1", "9:16", "16:9", "4:3", "3:4", "2:3", "3:2", "21:9", "4:5", "5:4"),
+		ratios:   []string{"auto", "1:1", "9:16", "16:9", "4:3", "3:4", "2:3", "3:2", "21:9", "4:5", "5:4"},
 		maxRefs:  3,
 		needRefs: true,
 	},
 	"imagineart-1.5-pro": {
-		ratios: ratioSet("1:1", "9:16", "16:9", "4:3", "3:4", "1:3", "3:1", "2:3", "3:2"),
+		ratios: []string{"1:1", "9:16", "16:9", "4:3", "3:4", "1:3", "3:1", "2:3", "3:2"},
 		style:  true,
 	},
 	"imagineart-1.5": {
-		ratios: ratioSet("1:1", "9:16", "16:9", "4:3", "3:4", "1:3", "3:1", "2:3", "3:2"),
+		ratios: []string{"1:1", "9:16", "16:9", "4:3", "3:4", "1:3", "3:1", "2:3", "3:2"},
 		style:  true,
 	},
 }
@@ -256,7 +267,7 @@ func resolveRatioAndResolution(request dto.ImageRequest, spec imageSpec, known b
 		}
 	}
 	if ratio != "" && known {
-		if _, ok := spec.ratios[ratio]; !ok {
+		if !spec.supportsRatio(ratio) {
 			return "", "", fmt.Errorf("imagineart: unsupported aspect_ratio %q for this model", ratio)
 		}
 	}
@@ -286,7 +297,7 @@ func nearestRatio(size string, spec imageSpec, known bool) (string, error) {
 	candidates := []string{"1:1", "9:16", "16:9", "4:3", "3:4", "2:3", "3:2", "21:9", "4:5", "5:4"}
 	if known {
 		candidates = candidates[:0]
-		for ratio := range spec.ratios {
+		for _, ratio := range spec.ratios {
 			if ratio != "auto" {
 				candidates = append(candidates, ratio)
 			}
@@ -445,21 +456,38 @@ func (a *Adaptor) DoRequest(c *gin.Context, info *relaycommon.RelayInfo, request
 	}
 	resp, err := channel.DoRequest(c, httpReq, info)
 	if err != nil {
-		return nil, err
+		if c.Request.Context().Err() != nil {
+			return nil, err
+		}
+		// The submit may have been accepted before the connection was
+		// lost; 504 is the status the relay never retries, so the paid
+		// generation is not submitted a second time on another channel.
+		return synthesizeGatewayTimeout(fmt.Sprintf(
+			"imagineart: the generation may have been accepted, check your ImagineArt API history before submitting again: %v", err)), nil
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("imagineart: read submit body failed: %w", err)
+		return synthesizeGatewayTimeout(fmt.Sprintf(
+			"imagineart: the generation may have been accepted, check your ImagineArt API history before submitting again: read submit body failed: %v", err)), nil
 	}
 	var submitted generation
 	if err := common.Unmarshal(body, &submitted); err != nil || submitted.Data == nil || strings.TrimSpace(submitted.Data.ID) == "" {
+		if resp.StatusCode >= 500 && resp.StatusCode != http.StatusServiceUnavailable {
+			// A 5xx other than 503 does not say whether the generation
+			// was accepted; do not let the relay submit it again. 503
+			// means not accepted, so it stays retryable below.
+			return synthesizeGatewayTimeout(fmt.Sprintf(
+				"imagineart: submit returned HTTP %d and the generation may have been accepted, check your ImagineArt API history before submitting again: %s",
+				resp.StatusCode, strings.TrimSpace(string(body)))), nil
+		}
 		// Not a generation acknowledgement: hand the upstream reply to
 		// DoResponse untouched so its error surfaces as-is.
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 			return synthesizeJSONResponse(resp.StatusCode, body), nil
 		}
-		return nil, fmt.Errorf("imagineart: submit returned no generation id, body=%s", string(body))
+		return synthesizeGatewayTimeout(fmt.Sprintf(
+			"imagineart: submit returned no generation id and the generation may have been accepted, check your ImagineArt API history before submitting again, body=%s", string(body))), nil
 	}
 	switch submitted.state() {
 	case "completed", "failed":
@@ -467,7 +495,13 @@ func (a *Adaptor) DoRequest(c *gin.Context, info *relaycommon.RelayInfo, request
 	}
 	finalBody, err := a.pollUntilTerminal(c.Request.Context(), info, strings.TrimSpace(submitted.Data.ID))
 	if err != nil {
-		return nil, err
+		if c.Request.Context().Err() != nil {
+			return nil, err
+		}
+		// The generation exists and may still complete; a raw error
+		// would surface as a retryable 500 and risk a second paid
+		// submission, so report 504, which the relay never retries.
+		return synthesizeGatewayTimeout(err.Error()), nil
 	}
 	return synthesizeJSONResponse(http.StatusOK, finalBody), nil
 }
@@ -503,12 +537,20 @@ func (a *Adaptor) pollUntilTerminal(ctx context.Context, info *relaycommon.Relay
 		req.Header.Set("Accept", "application/json")
 		resp, err := client.Do(req)
 		if err != nil {
-			return nil, fmt.Errorf("imagineart: poll generation %s failed: %w", generationID, err)
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			// A transient transport error says nothing about the
+			// generation; keep polling until the deadline.
+			continue
 		}
 		body, readErr := io.ReadAll(resp.Body)
 		resp.Body.Close()
 		if readErr != nil {
-			return nil, fmt.Errorf("imagineart: read poll body failed: %w", readErr)
+			if ctx.Err() != nil {
+				return nil, ctx.Err()
+			}
+			continue
 		}
 		if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
 			// A transient poll failure says nothing about the generation;
@@ -599,6 +641,17 @@ func (a *Adaptor) DoResponse(c *gin.Context, resp *http.Response, info *relaycom
 func (a *Adaptor) GetModelList() []string { return ModelList }
 
 func (a *Adaptor) GetChannelName() string { return ChannelName }
+
+// synthesizeGatewayTimeout wraps a message in the generation envelope at
+// HTTP 504, the status the relay never retries, for outcomes where the paid
+// generation may already exist.
+func synthesizeGatewayTimeout(message string) *http.Response {
+	body, err := common.Marshal(map[string]any{"status": "error", "message": message})
+	if err != nil {
+		body = []byte(message)
+	}
+	return synthesizeJSONResponse(http.StatusGatewayTimeout, body)
+}
 
 func synthesizeJSONResponse(status int, body []byte) *http.Response {
 	header := http.Header{}

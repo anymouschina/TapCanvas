@@ -57,6 +57,7 @@ import (
 	taskimagineart "github.com/QuantumNous/new-api/relay/channel/task/imagineart"
 	taskjimeng "github.com/QuantumNous/new-api/relay/channel/task/jimeng"
 	"github.com/QuantumNous/new-api/relay/channel/task/kling"
+	taskloopling "github.com/QuantumNous/new-api/relay/channel/task/loopling"
 	taskmagic666 "github.com/QuantumNous/new-api/relay/channel/task/magic666"
 	taskmegaby "github.com/QuantumNous/new-api/relay/channel/task/megaby"
 	taskmodelhub "github.com/QuantumNous/new-api/relay/channel/task/modelhub"
@@ -251,6 +252,8 @@ func GetTaskAdaptor(platform constant.TaskPlatform) channel.TaskAdaptor {
 		return &taskmodelhub.TaskAdaptor{}
 	case constant.TaskPlatformImagineArt:
 		return &taskimagineart.TaskAdaptor{}
+	case constant.TaskPlatformLoopling:
+		return &taskloopling.TaskAdaptor{}
 	}
 	return nil
 }

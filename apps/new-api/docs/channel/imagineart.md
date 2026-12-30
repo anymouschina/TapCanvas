@@ -1,6 +1,6 @@
 # ImagineArt channel
 
-The ImagineArt channel exposes ImagineArt image and video generation through New API's standard OpenAI-compatible endpoints (`ChannelTypeImagineArt = 81`). It is bring-your-own-key: nothing is enabled by default, and requests only go to ImagineArt when a channel is configured with a key.
+The ImagineArt channel exposes ImagineArt image and video generation through New API's standard OpenAI-compatible endpoints (`ChannelTypeImagineArt = 82`). It is bring-your-own-key: nothing is enabled by default, and requests only go to ImagineArt when a channel is configured with a key.
 
 - Default base URL: `https://api.imagine.art` (a trailing `/v1` is normalized automatically).
 - Authentication: `Authorization: Bearer <API_KEY>`, with keys created at [platform.imagine.art](https://platform.imagine.art).

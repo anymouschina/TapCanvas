@@ -176,9 +176,12 @@ type upstreamStub struct {
 	submitBody   string
 	pollBodies   []string
 	pollStatuses []int
-	polls        atomic.Int32
-	lastAuth     atomic.Value
-	lastSubmit   atomic.Value
+	// pollHijackFirst drops the first poll connection without a reply,
+	// simulating a transient transport error.
+	pollHijackFirst bool
+	polls           atomic.Int32
+	lastAuth        atomic.Value
+	lastSubmit      atomic.Value
 }
 
 func (s *upstreamStub) server(t *testing.T) *httptest.Server {
@@ -196,6 +199,15 @@ func (s *upstreamStub) server(t *testing.T) *httptest.Server {
 			_, _ = w.Write([]byte(s.submitBody))
 		case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/generations/"):
 			index := int(s.polls.Add(1)) - 1
+			if s.pollHijackFirst && index == 0 {
+				if hijacker, ok := w.(http.Hijacker); ok {
+					conn, _, hijackErr := hijacker.Hijack()
+					if hijackErr == nil {
+						_ = conn.Close()
+						return
+					}
+				}
+			}
 			if index >= len(s.pollBodies) {
 				index = len(s.pollBodies) - 1
 			}
@@ -288,4 +300,68 @@ func TestDoResponseSurfacesSubmitErrorVerbatim(t *testing.T) {
 	}
 	_, err := runImageRequest(t, stub)
 	require.ErrorContains(t, err, "invalid api key")
+}
+
+func TestDoRequestKeepsPollingAfterPollTransportError(t *testing.T) {
+	stub := &upstreamStub{
+		submitBody:      `{"status":"success","data":{"id":"gen_4","status":"queued"}}`,
+		pollHijackFirst: true,
+		pollBodies: []string{
+			`{"status":"success","data":{"id":"gen_4","status":"completed","images":[{"url":"https://cdn.example.com/c.png"}]}}`,
+		},
+	}
+	recorder, err := runImageRequest(t, stub)
+	require.NoError(t, err)
+	require.Contains(t, recorder.Body.String(), "https://cdn.example.com/c.png")
+}
+
+// doRequestOnly runs submit+poll without DoResponse, the way ImageHelper
+// sees the synthesized response status.
+func doRequestOnly(t *testing.T, stub *upstreamStub) *http.Response {
+	t.Helper()
+	server := stub.server(t)
+	defer server.Close()
+	previous := pollInterval
+	pollInterval = time.Millisecond
+	defer func() { pollInterval = previous }()
+
+	ctx, _ := testContext()
+	info := testInfo(server.URL, "imagineart-2.0", relayconstant.RelayModeImagesGenerations)
+	respAny, err := (&Adaptor{}).DoRequest(ctx, info, strings.NewReader(`{"model":"imagineart-2.0","input":{"prompt":"x"}}`))
+	require.NoError(t, err)
+	resp, ok := respAny.(*http.Response)
+	require.True(t, ok)
+	return resp
+}
+
+func TestDoRequestPollTimeoutIs504NotRetryable500(t *testing.T) {
+	previous := pollTimeout
+	pollTimeout = time.Millisecond
+	defer func() { pollTimeout = previous }()
+	stub := &upstreamStub{
+		submitBody: `{"status":"success","data":{"id":"gen_5","status":"processing"}}`,
+		pollBodies: []string{`{"status":"success","data":{"id":"gen_5","status":"processing"}}`},
+	}
+	resp := doRequestOnly(t, stub)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusGatewayTimeout, resp.StatusCode)
+	body, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
+	require.Contains(t, string(body), "still running")
+}
+
+func TestDoRequestSubmit5xxWithoutIDIs504But503StaysRetryable(t *testing.T) {
+	resp := doRequestOnly(t, &upstreamStub{
+		submitStatus: http.StatusInternalServerError,
+		submitBody:   `{"status":"error","message":"boom"}`,
+	})
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusGatewayTimeout, resp.StatusCode)
+
+	resp = doRequestOnly(t, &upstreamStub{
+		submitStatus: http.StatusServiceUnavailable,
+		submitBody:   `{"status":"error","message":"not accepted, try again"}`,
+	})
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusServiceUnavailable, resp.StatusCode)
 }
