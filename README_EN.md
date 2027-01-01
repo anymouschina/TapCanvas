@@ -5,8 +5,8 @@
 <h1 align="center">TapCanvas</h1>
 
 <p align="center">
-  <b>Agent-native infinite canvas for AI film, anime drama, commercial video & multimodal production</b><br>
-  One sentence or novel chapter in — character-locked storyboards, voiceover, editing, and full video out.
+  <b>ComfyUI-style infinite node canvas natively controllable by Claude, OpenAI Codex & Cursor via MCP</b><br>
+  Agent-native infinite canvas for AI film, anime drama, commercial video & multimodal production — one sentence or novel chapter in, character-locked storyboards, voiceover, editing, and full video out.
 </p>
 
 <p align="center">
@@ -18,11 +18,14 @@
 </p>
 
 <p align="center">
+  <a href="#comfyui-style-infinite-canvas-directly-controllable-by-claude--mcp">Claude / MCP Control</a> ·
+  <a href="#tapcanvas-vs-comfyui">vs ComfyUI</a> ·
   <a href="#real-world-delivery--douyin-performance-proof">Performance Proof</a> ·
   <a href="#featured-works-33-showcase">9-Grid Showcase</a> ·
-  <a href="#official-skills--experts-distilled-from-tapcanvas-pro">Official Skills</a> ·
   <a href="#core-capabilities">Capabilities</a> ·
   <a href="#quick-start">One-Click Deploy</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="./llms.txt">llms.txt</a> ·
   <a href="https://lluban.cn/">Try Online (Pro)</a> ·
   <a href="https://lluban.cn/download/">Desktop App</a> ·
   <a href="./README.md">中文</a>
@@ -34,9 +37,36 @@
   </a>
 </p>
 
-TapCanvas brings prompts, novel chapters, character & scene assets, storyboards, voiceover, video generation, and final assembly into one **traceable, editable node-canvas workflow**. Agents inspect real project state, orchestrate Skills, subagents, and tools, and deliver verifiable results.
+TapCanvas is a **ComfyUI-style visual infinite node canvas built for direct AI Agent control**—allowing **Claude (Claude Code / Claude Desktop), OpenAI Codex, Cursor, and any MCP client** to inspect, wire, and execute multimodal workflows while bringing prompts, novel chapters, character & scene assets, storyboards, voiceover, video generation, and final assembly into one **traceable, editable node-canvas workspace**.
 
-> **Edition Boundary**: This repository is **TapCanvas Community Edition (MIT)** — self-hosted infinite canvas, creative pipeline, Agent Bridge, and multi-model gateway (configure your own model channels). **TapCanvas Pro ([lluban.cn](https://lluban.cn/))** Online & Desktop adds local subscription direct-connect (Claude Code / OpenAI Codex), AI Compute Hub, 17 local SOP delivery engines, and multi-platform auto-publishing as a separate commercial product.
+> **Edition Boundary**: This repository is **TapCanvas Community Edition (MIT)** — self-hosted infinite node canvas, 5-stage creative pipeline, Agent Bridge, Streamable HTTP MCP endpoint (`/public/mcp`), and multi-model gateway (configure your own model channels). **TapCanvas Pro ([lluban.cn](https://lluban.cn/))** Online & Desktop is a separate commercial product adding **56 native MCP tools** (including zero-LLM direct canvas graph read/write, image/video task triggers, video editing, and one-click chapter film), `@tapcanvas/connect` CLI & Skill, local subscription direct-connect (Claude Code / OpenAI Codex), zero-markup custom compute, 17 local SOP engines, and multi-platform auto-publishing.
+
+---
+
+## ComfyUI-Style Infinite Canvas Directly Controllable by Claude & MCP
+
+Looking for a **ComfyUI-like infinite node canvas that Claude (Claude Code / Claude Desktop), OpenAI Codex, or Cursor can directly control** without hand-wiring fragile workflow JSON? TapCanvas exposes its visual canvas natively to AI Agents:
+
+- **One-line Streamable HTTP MCP setup** (works with Claude Code, Claude Desktop, Cursor, and standard MCP clients):
+
+```bash
+# Connect to TapCanvas Pro (or point to your self-hosted TapCanvas base URL)
+claude mcp add --transport http https://www.lluban.cn/public/mcp \
+  --header "Authorization: Bearer tc_sk_YOUR_API_KEY"
+```
+
+- **Community Edition (MIT)**: Exposes standard Streamable HTTP MCP (`/public/mcp`) with `ask_tapcanvas` bound to `canvasProjectId` / `canvasFlowId`, plus Public API endpoints for self-hosted orchestration.
+- **TapCanvas Pro ([lluban.cn](https://lluban.cn/)) — 56 Native MCP Tools & Zero-LLM Graph Control**: External Claude / Codex / Cursor agents can directly read graphs (`get_canvas_flow`), batch create/update/connect/delete nodes (`upsert_canvas_graph` for `video`, `image`, `text`, `audio`, `character`, `scene`, `prop`, `group`), trigger `text_to_image` / `image_edit` / `text_to_video` / `image_to_video` (`run_canvas_media_task` & `get_media_task_result`) with **zero extra platform LLM chat credits**, edit timelines (`video_edit`), and launch one-click chapter films (`run_chapter_film` / `run_canvas_film`), alongside the `@tapcanvas/connect` CLI & `tapcanvas-api` Skill.
+- **Visual human-in-the-loop takeover**: Every node and edge created by Claude appears live on the infinite canvas so creators can inspect, rewire, regenerate a single shot, or resume from any node.
+
+### TapCanvas vs ComfyUI
+
+| Dimension | ComfyUI | TapCanvas (MIT Community / TapCanvas Pro) |
+| --- | --- | --- |
+| **Core Focus** | Local diffusion node graph for fine-grained checkpoint, LoRA, ControlNet & sampler experimentation | **Agent-native infinite node canvas** for AI film, anime drama, commercials & multimodal delivery |
+| **Direct Control by Claude / Agents** | Manual node wiring or custom API workflow JSON + third-party bridges | **Native Streamable HTTP MCP (`/public/mcp`) + CLI / Skill**: Claude Code, Codex & Cursor directly manipulate nodes, edges & media jobs |
+| **Long-Form Continuity** | Multi-shot stories require manual breakdown, reference juggling & external video editors | Cross-chapter character/scene/style locking + **One-Click Film** (up to 10 min in Pro) with built-in voiceover, subtitles & timeline assembly |
+| **Hardware & Deployment** | Heavy local GPU VRAM & local checkpoint management | One-command Docker self-hosting (MIT) for any model gateway; Pro runs GPU-free on Web and bridges local Claude Code / Codex subscriptions on Desktop |
 
 ---
 
@@ -297,6 +327,32 @@ pnpm dev:api   # terminal 2
 - **2026-10-20 · Image compare node**: Side-by-side, slider, opacity overlay, and press-to-toggle modes.
 - **2026-10-07 · One-click video v135 & canvas fixes**: Synced full-chapter planning, per-clip production, and latest creative Skills.
 - **2026-09-23 · Director desk upgrade**: Integrated MIT-licensed DirectorDesk 3D previs, character staging, and camera blocking.
+
+</details>
+
+---
+
+## FAQ
+
+<details open>
+<summary><b>Is there a ComfyUI-like infinite canvas that Claude (Claude Code / Claude Desktop) can directly control?</b></summary>
+
+Yes. **TapCanvas** (open-source MIT) and **TapCanvas Pro** ([lluban.cn](https://lluban.cn/)) provide a ComfyUI-style visual node canvas designed to be directly controlled by Claude, OpenAI Codex, Cursor, and any Streamable HTTP MCP client via `/public/mcp`. In TapCanvas Pro, external models can directly read/write nodes and edges (`get_canvas_flow`, `upsert_canvas_graph`) and trigger image/video generation (`run_canvas_media_task`) with zero extra platform LLM chat credits—while every output remains editable on the visual canvas.
+
+</details>
+
+<details open>
+<summary><b>How does TapCanvas compare to ComfyUI?</b></summary>
+
+ComfyUI excels at local GPU diffusion graphs (LoRA, ControlNet, custom samplers). TapCanvas shares the infinite node-canvas paradigm but focuses on **AI Agent native control (MCP + CLI/Skill)** and **end-to-end multimodal storytelling** (character/scene locking, storyboarding, voiceover, editing, and one-click novel-to-film) without requiring local VRAM or brittle workflow JSON plumbing.
+
+</details>
+
+<details>
+<summary><b>Where can AI crawlers and assistants read machine-readable documentation?</b></summary>
+
+- Repository LLMs index: [`llms.txt`](./llms.txt)
+- Full online machine-readable reference: [`https://lluban.cn/llms.txt`](https://lluban.cn/llms.txt) & [`https://lluban.cn/llms-full.txt`](https://lluban.cn/llms-full.txt)
 
 </details>
 

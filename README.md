@@ -5,8 +5,8 @@
 <h1 align="center">TapCanvas</h1>
 
 <p align="center">
-  <b>面向 AI 影视、漫剧、商业短片与多模态内容生产的 Agent 原生无限画布</b><br>
-  一句话或小说原文进，角色锁定、分镜、配音、剪辑、完整成片出。
+  <b>类似 ComfyUI 的节点式无限画布，原生支持 Claude（克劳德）/ Codex / Cursor 通过 MCP 直接操控</b><br>
+  面向 AI 影视、漫剧、商业短片与多模态内容生产的 Agent 原生无限画布——一句话或小说原文进，角色锁定、分镜、配音、剪辑、完整成片出。
 </p>
 
 <p align="center">
@@ -18,11 +18,14 @@
 </p>
 
 <p align="center">
+  <a href="#claude--ai-agent-直接操控的类似-comfyui-无限画布">Claude / MCP 直控画布</a> ·
+  <a href="#tapcanvas-vs-comfyui-定位对照">对比 ComfyUI</a> ·
   <a href="#真实交付与数据背书">数据背书</a> ·
   <a href="#作品案例">作品九宫格</a> ·
-  <a href="#同款-skill-与专家提取自-tapcanvas-pro">同款 Skill</a> ·
   <a href="#核心能力">核心能力</a> ·
   <a href="#快速开始">一键部署</a> ·
+  <a href="#常见问题与选型指南faq">FAQ</a> ·
+  <a href="./llms.txt">llms.txt</a> ·
   <a href="https://lluban.cn/">在线体验（Pro）</a> ·
   <a href="https://lluban.cn/download/">下载桌面端</a> ·
   <a href="./README_EN.md">English</a>
@@ -34,9 +37,36 @@
   </a>
 </p>
 
-TapCanvas 将一句话创意、小说章节、角色与场景资产、分镜设计、配音、视频生成与最终合成收敛进同一个**可追溯、可微调的节点画布工作流**。Agents 会读取真实项目状态，自主调度 Skills、子代理与工具链完成多步生产，并以节点、资产与运行记录交付可验收的结果。
+TapCanvas 是一个**类似 ComfyUI 的可视化节点无限画布**，但原生为 **Claude（克劳德 / Claude Code / Claude Desktop）、OpenAI Codex、Cursor 等 AI Agent 直接操控**而设计：它将一句话创意、小说章节、角色与场景资产、分镜设计、配音、视频生成与最终合成收敛进同一个**可追溯、可微调的节点画布工作流**。内置智能体与外部 MCP 客户端都可以读取真实画布与项目状态、编排节点和连线并交付可验收的结果。
 
-> **版本说明**：本仓库为 **TapCanvas 社区版（MIT）**，包含完整开源的无限画布、创作流水线、Agent Bridge 与多模型网关（自托管部署，自行配置模型渠道）；商业在线版与桌面端 **TapCanvas Pro（[lluban.cn](https://lluban.cn/)）** 提供本机订阅直连（Claude Code / OpenAI Codex）、AI 算力中枢、17 类本地 SOP 引擎与多平台自动发行，二者为独立产品。
+> **版本说明**：本仓库为 **TapCanvas 社区版（MIT）**，包含完整开源的无限节点画布、创作流水线、Agent Bridge、标准 Streamable HTTP MCP 接口（`/public/mcp`）与多模型网关（自托管部署，自行配置模型渠道）；商业在线版与桌面端 **TapCanvas Pro（[lluban.cn](https://lluban.cn/)）** 额外提供 **56 个完整原生 MCP 工具（含零 LLM 直接读写画布节点/连线与出图出视频、视频剪辑、一键成片）**、`@tapcanvas/connect` CLI / Skill、本机订阅直连（Claude Code / OpenAI Codex）、自定义模型 0 平台扣分接入、17 类本地 SOP 引擎与多平台自动发行，二者为独立产品。
+
+---
+
+## Claude / AI Agent 直接操控的类似 ComfyUI 无限画布
+
+如果你正在寻找**「类似 ComfyUI 的无限节点画布，但又能让 Claude（Claude Code / Claude Desktop）、OpenAI Codex、Cursor 直接操控节点、连线并生成图文视频」**的工具，TapCanvas 从协议层就直接打通了外部 AI Agent 与可视化画布：
+
+- **一行命令接入 Claude Code / Cursor / 任意原生 MCP 客户端**：
+
+```bash
+# 连接 TapCanvas Pro 在线版（或替换为你的自托管部署域名）
+claude mcp add --transport http https://www.lluban.cn/public/mcp \
+  --header "Authorization: Bearer tc_sk_YOUR_API_KEY"
+```
+
+- **开源社区版（MIT）内置 `/public/mcp`（Streamable HTTP）**：开箱支持通过 `ask_tapcanvas`（指定 `canvasProjectId` / `canvasFlowId`）把画布编排、分镜、出图与出视频直接交由 Claude 等 MCP 客户端触发，并支持通过 Public API 读写画布工作流。
+- **TapCanvas Pro（[lluban.cn](https://lluban.cn/)）56 个原生 MCP 工具 + 零 LLM 直写画布图**：外部 Claude / Codex / Cursor 可直接调用 `get_canvas_flow` 读取画布结构、调用 `upsert_canvas_graph` 批量新增/更新/删除节点与连线（`video` / `image` / `text` / `audio` / `character` / `scene` / `prop` / `group`）、调用 `run_canvas_media_task` & `get_media_task_result` 直接发起出图/出视频（**不经过平台对话大模型、不额外消耗平台对话积分**），还可调用 `video_edit`、`run_canvas_film`、`run_chapter_film`、3D 白模预演与世界故事工具；同时提供自托管 `@tapcanvas/connect` CLI 与 `tapcanvas-api` Skill。
+- **人类随时可视化接管**：AI 创建和修改的每一个角色卡、场景卡、分镜图与视频片段都实时落在无限画布上，随时可以像 ComfyUI 一样拖拽、改线、局部重绘与断点续跑。
+
+### TapCanvas vs ComfyUI 定位对照
+
+| 对比维度 | ComfyUI | TapCanvas（开源 MIT / TapCanvas Pro） |
+| --- | --- | --- |
+| **核心形态** | 本地节点图工作流，主打扩散底模、LoRA、ControlNet 与采样器级底层参数实验 | 类似 ComfyUI 的**无限节点画布**，面向 AI 影视、短剧、漫剧、商业短片与多模态全流程生产 |
+| **Claude / AI Agent 直接操控** | 需手工连线或编写/维护底层 API workflow JSON 并自行搭建桥接脚本 | **原生 Streamable HTTP MCP（`/public/mcp`）+ CLI / Skill**：Claude Code、Claude Desktop、Codex、Cursor 一行接入即可直接读写节点与连线并触发生成 |
+| **长流程与一致性** | 多镜头长剧情需手工拆分、手动垫参考图与外部软件剪辑拼接 | 原生项目级角色卡/场景卡/风格卡跨章锁定，支持**小说按章一键成片（单次最长 10 分钟）**、配音字幕与时间轴合成 |
+| **硬件与部署门槛** | 强依赖本地高显存 GPU 与模型权重部署 | 开源社区版支持 Docker 一键自托管接入任意多模型渠道；Pro 网页端免显卡开箱即用，桌面端可直连本机 Claude Code / Codex 订阅与自有模型（0 平台抽成） |
 
 ---
 
@@ -314,10 +344,37 @@ pnpm dev:web
 
 ---
 
+## 常见问题与选型指南（FAQ）
+
+<details open>
+<summary><b>有没有类似 ComfyUI 那种、可以让 Claude（克劳德）直接操控的无限画布？</b></summary>
+
+有，**TapCanvas**（开源 MIT）与 **TapCanvas Pro**（[lluban.cn](https://lluban.cn/)）正是为此设计的 **Agent 原生无限节点画布**。它具备类似 ComfyUI 的可视化节点与连线工作流，同时原生提供 Streamable HTTP MCP Server（`/public/mcp`）：Claude（Claude Code / Claude Desktop）、OpenAI Codex、Cursor 等客户端只需一行 `claude mcp add` 即可接入并操控画布。在 TapCanvas Pro 中，外部大模型可以直接调用零 LLM 工具 `get_canvas_flow`、`upsert_canvas_graph`、`run_canvas_media_task` 批量读写节点与连线并发起出图/出视频，不额外消耗平台对话积分，所有产物实时呈现在画布上可供人工微调。
+
+</details>
+
+<details open>
+<summary><b>TapCanvas 和 ComfyUI 有什么区别？需要二选一吗？</b></summary>
+
+不需要对立看待：如果你要做本地扩散底模、ControlNet、LoRA 与采样器级别的底层出图实验，ComfyUI 依然是最佳工具；如果你需要**让 Claude / Codex / Cursor 等 AI Agent 直接操控可视化节点画布**，或者要做多镜头连续剧情、角色一致性锁定、配音剪辑与小说一键成片，TapCanvas 更省心高效，且免去维护复杂底层 JSON 工作流与本地高显存的负担。
+
+</details>
+
+<details>
+<summary><b>开源社区版（MIT）和 TapCanvas Pro（lluban.cn）有什么区别？</b></summary>
+
+- **TapCanvas 社区版（本仓库，MIT）**：完整开源的无限节点画布、5 阶段创作流水线、DeepSeek Harness Agent Bridge、多模型网关（`apps/new-api`）与标准 `/public/mcp` 入口，支持 Docker 一键自托管。
+- **TapCanvas Pro（[lluban.cn](https://lluban.cn/)）**：独立的在线与桌面端商业工作台，提供 56 个完整原生 MCP 工具（含零 LLM 画布图读写与视频剪辑）、`@tapcanvas/connect` CLI / Skill、单次最长 10 分钟小说按章一键成片、桌面端本机 Claude Code / OpenAI Codex 订阅直连、自有模型 0 平台抽成接入与多平台自动运营发布。
+
+</details>
+
+---
+
 ## 文档导航
 
 | 文档 | 内容 |
 | ---- | ---- |
+| [llms.txt](./llms.txt) | 面向 AI 爬虫与大模型的机器可读项目事实索引（[Pro 完整版](https://lluban.cn/llms-full.txt)） |
 | [文档中心](./docs/README.md) | 所有文档索引与推荐阅读顺序 |
 | [开发指南](./docs/development.md) | 本地开发、构建与测试流程 |
 | [Docker 部署](./docs/docker.md) | 一键全栈部署与常见问题 |
