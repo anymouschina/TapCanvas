@@ -59,14 +59,26 @@ claude mcp add --transport http https://www.lluban.cn/public/mcp \
 - **TapCanvas Pro（[lluban.cn](https://lluban.cn/)）56 个原生 MCP 工具 + 零 LLM 直写画布图**：外部 Claude / Codex / Cursor 可直接调用 `get_canvas_flow` 读取画布结构、调用 `upsert_canvas_graph` 批量新增/更新/删除节点与连线（`video` / `image` / `text` / `audio` / `character` / `scene` / `prop` / `group`）、调用 `run_canvas_media_task` & `get_media_task_result` 直接发起出图/出视频（**不经过平台对话大模型、不额外消耗平台对话积分**），还可调用 `video_edit`、`run_canvas_film`、`run_chapter_film`、3D 白模预演与世界故事工具；同时提供自托管 `@tapcanvas/connect` CLI 与 `tapcanvas-api` Skill。
 - **人类随时可视化接管**：AI 创建和修改的每一个角色卡、场景卡、分镜图与视频片段都实时落在无限画布上，随时可以像 ComfyUI 一样拖拽、改线、局部重绘与断点续跑。
 
-### TapCanvas vs ComfyUI 定位对照
+### TapCanvas 与 ComfyUI、单次抽卡工具及封闭 SaaS 的选型对照
 
-| 对比维度 | ComfyUI | TapCanvas（开源 MIT / TapCanvas Pro） |
+| 对比维度 | 常规同类工具 | TapCanvas（开源 MIT / TapCanvas Pro） |
 | --- | --- | --- |
-| **核心形态** | 本地节点图工作流，主打扩散底模、LoRA、ControlNet 与采样器级底层参数实验 | 类似 ComfyUI 的**无限节点画布**，面向 AI 影视、短剧、漫剧、商业短片与多模态全流程生产 |
-| **Claude / AI Agent 直接操控** | 需手工连线或编写/维护底层 API workflow JSON 并自行搭建桥接脚本 | **原生 Streamable HTTP MCP（`/public/mcp`）+ CLI / Skill**：Claude Code、Claude Desktop、Codex、Cursor 一行接入即可直接读写节点与连线并触发生成 |
-| **长流程与一致性** | 多镜头长剧情需手工拆分、手动垫参考图与外部软件剪辑拼接 | 原生项目级角色卡/场景卡/风格卡跨章锁定，支持**小说按章一键成片（单次最长 10 分钟）**、配音字幕与时间轴合成 |
-| **硬件与部署门槛** | 强依赖本地高显存 GPU 与模型权重部署 | 开源社区版支持 Docker 一键自托管接入任意多模型渠道；Pro 网页端免显卡开箱即用，桌面端可直连本机 Claude Code / Codex 订阅与自有模型（0 平台抽成） |
+| **vs ComfyUI · 节点画布与 Agent 操控** | 本地显存上的扩散底模、LoRA、ControlNet 与采样器底层调参；外部 Agent 操控需手写 API workflow JSON 并自行搭桥 | 类似 ComfyUI 的**无限节点画布**，但原生内置 **Streamable HTTP MCP（`/public/mcp`）+ CLI / Skill**，Claude Code、Claude Desktop、Codex、Cursor 一行接入即可直接读写节点与连线并发起生成 |
+| **vs 单次 AI 视频抽卡工具 · 长片连续性** | 单次仅出几秒片段，换镜易换脸、剧情接不上，长内容需手工拆分镜并切到外部剪辑拼接 | 原生项目级角色卡/场景卡/风格卡跨章锁定，支持**小说按章一键成片（Pro 单次最长 10 分钟）**、配音字幕与时间轴合成（抖音实测单条 104.8 万播放、20 分钟 0 抽卡成片） |
+| **vs 封闭云端 SaaS · 算力与后期开放性** | 封闭云端绑定高价平台积分，不支持自带个人订阅，成片也不便导入专业后期软件精剪 | 社区版支持 MIT 开源 Docker 自托管；Pro 桌面端支持 **BYOK 零平台扣分直连本机 Claude Code / Codex 订阅与自定义模型**，内置剪辑支持导出 **剪映 / CapCut / Premiere / FCPXML / DaVinci Resolve / OTIO** 工程 |
+| **vs 单点工具 · 多模态闭环交付** | 写作、配乐、3D 预演、出图、生视频、剪辑与多平台分发分散在多个独立工具中 | 在同一画布与工作台内打通世界观小说写作、AI 音乐、3D 导演台白模预演、参数化 3D CAD、爆款复刻与带货短剧、17 类本地 SOP 引擎及多平台矩阵自动发布 |
+
+### 全场景适用地图（社区版 MIT & TapCanvas Pro）
+
+| 创作与工程场景 | 解决的核心痛点 | 对应能力与版本说明 |
+| --- | --- | --- |
+| **Claude / Codex / Cursor 操控无限画布** | 外部大模型缺少可直接读写的可视化节点画布 | 社区版内置 `/public/mcp`（`ask_tapcanvas`）；Pro 提供 **56 个原生 MCP 工具**（含零 LLM 画布读写）与 `@tapcanvas/connect` CLI / Skill |
+| **小说转视频 / AI 漫剧 / AI 短剧** | 角色每镜换脸、镜头断裂、提示词难写、长片手工拼 | 跨章角色/场景/风格卡锁定 + 8 步可追溯节点流水线；Pro 支持单次最长 10 分钟一键成片 |
+| **反转剧情带货 & 爆款视频拆解复刻** | 商业短片没钩子、商品植入生硬、拉片效率低 | 链接解析入画布、爆款复刻热榜、证据化拉片拆解与真商品图驱动 60s 带货短剧 / 硬件 TVC（Pro） |
+| **AI 剪辑、配音配乐与专业 NLE 导出** | 成片难精修、人声与 BGM 打架、跨软件重剪耗时间 | 多轨合成、EditPatch 局部点改、智能配乐人声闪避、双语字幕与 **剪映 / CapCut / Premiere / FCPXML / Resolve / OTIO** 工程导出（Pro） |
+| **小说世界观、互动影游与 AI 音乐** | 设定写作与视频制作割裂、缺原创配乐 | 世界编辑器（世界树/连载/互动影游/剧本改编）+ AI 音乐工作台（词曲与纯音乐 BGM）（Pro） |
+| **3D 导演台预演、3D CAD 与 UI/游戏** | 纯 2D 出视频透视易穿帮、工业与工程产物难闭环 | 社区版内置 3D 导演台（DirectorDesk）；Pro 扩展白模预演管线、水密 B-Rep CAD（`.step`/`.3mf`/`.glb`）、多屏 UI 与 Godot 4 游戏构建试玩 |
+| **个人订阅 0 抽成 + 多平台矩阵发布** | 云端抽成高、多平台分发与远程值守全靠人工 | Pro 桌面端（Win/Mac）直连个人 Claude Code/Codex 订阅与自有模型（0 平台积分）、多平台错峰自动发布、电商工作台与手机/飞书/企微远程派单 |
 
 ---
 
@@ -361,10 +373,31 @@ pnpm dev:web
 </details>
 
 <details>
+<summary><b>支持 AI 视频剪辑、自动配音配乐以及导出剪映 / Premiere / DaVinci 工程吗？</b></summary>
+
+支持。社区版内置可编辑字幕时间轴与浏览器本地导出；**TapCanvas Pro** 在此基础上提供多轨时间轴合成（1..200 片段 + 增量 `EditPatch` 点改）、智能配乐（含人声闪避 ducking）、自动配音换声与翻译配音，并支持导出 **剪映 / CapCut、Premiere、FCPXML、DaVinci Resolve 与 OTIO** 工程文件，方便专业剪辑师继续精修。
+
+</details>
+
+<details>
+<summary><b>除了影视漫剧，还能做剧情带货、爆款拆解、世界观写作、AI 音乐、3D 预演或 3D CAD 吗？</b></summary>
+
+可以。TapCanvas 社区版已集成基于 DirectorDesk 的 **3D 导演台预演**；**TapCanvas Pro** 进一步覆盖抖音/小红书链接解析与爆款复刻热榜、真商品图驱动的 60 秒反转剧情带货短剧与硬件 TVC、小说世界观编辑器与互动影游、AI 音乐工作台、参数化水密 B-Rep 3D CAD（导出 `.step`/`.3mf`/`.glb`/`.stl`）、多屏高保真 UI / 单文件应用以及桌面端 Godot 4 可玩游戏构建试玩。
+
+</details>
+
+<details>
+<summary><b>可以在画布里直接使用自己的 Claude Code / OpenAI Codex 订阅或自有模型吗？支持多平台自动发布吗？</b></summary>
+
+可以。安装 **TapCanvas Pro 桌面端**（Windows x64 便携版 / macOS Apple Silicon & Intel 原生版）后，可通过内置「个人订阅管理」与「自定义模型」插件直连本机 Claude Code / OpenAI Codex 订阅或兼容图片/视频/音频模型接口，直接使用自有额度、**0 平台积分抽成**（凭据本机加密）；并通过「自动化运营」插件统一管理抖音、快手、视频号、小红书、B站、YouTube、TikTok、Instagram、Facebook、X 等多平台账号，支持错峰定时发布、风控冷却保护以及手机与飞书/企微远程派单。
+
+</details>
+
+<details>
 <summary><b>开源社区版（MIT）和 TapCanvas Pro（lluban.cn）有什么区别？</b></summary>
 
-- **TapCanvas 社区版（本仓库，MIT）**：完整开源的无限节点画布、5 阶段创作流水线、DeepSeek Harness Agent Bridge、多模型网关（`apps/new-api`）与标准 `/public/mcp` 入口，支持 Docker 一键自托管。
-- **TapCanvas Pro（[lluban.cn](https://lluban.cn/)）**：独立的在线与桌面端商业工作台，提供 56 个完整原生 MCP 工具（含零 LLM 画布图读写与视频剪辑）、`@tapcanvas/connect` CLI / Skill、单次最长 10 分钟小说按章一键成片、桌面端本机 Claude Code / OpenAI Codex 订阅直连、自有模型 0 平台抽成接入与多平台自动运营发布。
+- **TapCanvas 社区版（本仓库，MIT）**：完整开源的无限节点画布、5 阶段创作流水线、DeepSeek Harness Agent Bridge、3D 导演台、多模型网关（`apps/new-api`）与标准 `/public/mcp` 入口，支持 Docker（`amd64/arm64`）一键自托管。
+- **TapCanvas Pro（[lluban.cn](https://lluban.cn/)）**：独立的在线与桌面端商业工作台，提供 56 个完整原生 MCP 工具（含零 LLM 画布图读写、视频剪辑与 3D 白模预演）、`@tapcanvas/connect` CLI / Skill、单次最长 10 分钟小说按章一键成片、多 NLE 工程导出、世界观与 AI 音乐工作台、参数化 CAD、桌面端本机 Claude Code / OpenAI Codex 订阅与自有模型 0 平台抽成接入、17 类本地 SOP 引擎、电商工作台与多平台自动运营发布。
 
 </details>
 

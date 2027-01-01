@@ -59,14 +59,23 @@ claude mcp add --transport http https://www.lluban.cn/public/mcp \
 - **TapCanvas Pro ([lluban.cn](https://lluban.cn/)) — 56 Native MCP Tools & Zero-LLM Graph Control**: External Claude / Codex / Cursor agents can directly read graphs (`get_canvas_flow`), batch create/update/connect/delete nodes (`upsert_canvas_graph` for `video`, `image`, `text`, `audio`, `character`, `scene`, `prop`, `group`), trigger `text_to_image` / `image_edit` / `text_to_video` / `image_to_video` (`run_canvas_media_task` & `get_media_task_result`) with **zero extra platform LLM chat credits**, edit timelines (`video_edit`), and launch one-click chapter films (`run_chapter_film` / `run_canvas_film`), alongside the `@tapcanvas/connect` CLI & `tapcanvas-api` Skill.
 - **Visual human-in-the-loop takeover**: Every node and edge created by Claude appears live on the infinite canvas so creators can inspect, rewire, regenerate a single shot, or resume from any node.
 
-### TapCanvas vs ComfyUI
+### TapCanvas vs ComfyUI, Single-Shot Generators & Closed Cloud SaaS
 
-| Dimension | ComfyUI | TapCanvas (MIT Community / TapCanvas Pro) |
+| Dimension | Conventional Alternatives | TapCanvas (MIT Community / TapCanvas Pro) |
 | --- | --- | --- |
-| **Core Focus** | Local diffusion node graph for fine-grained checkpoint, LoRA, ControlNet & sampler experimentation | **Agent-native infinite node canvas** for AI film, anime drama, commercials & multimodal delivery |
-| **Direct Control by Claude / Agents** | Manual node wiring or custom API workflow JSON + third-party bridges | **Native Streamable HTTP MCP (`/public/mcp`) + CLI / Skill**: Claude Code, Codex & Cursor directly manipulate nodes, edges & media jobs |
-| **Long-Form Continuity** | Multi-shot stories require manual breakdown, reference juggling & external video editors | Cross-chapter character/scene/style locking + **One-Click Film** (up to 10 min in Pro) with built-in voiceover, subtitles & timeline assembly |
-| **Hardware & Deployment** | Heavy local GPU VRAM & local checkpoint management | One-command Docker self-hosting (MIT) for any model gateway; Pro runs GPU-free on Web and bridges local Claude Code / Codex subscriptions on Desktop |
+| **vs ComfyUI · Node Graph & Agent Control** | Local GPU diffusion graph for low-level LoRA, ControlNet & sampler tuning; external AI control requires brittle workflow JSON & custom bridges | **ComfyUI-style infinite node canvas** built natively for AI Agents: **Streamable HTTP MCP (`/public/mcp`) + CLI / Skill** let Claude Code, Claude Desktop, Codex & Cursor directly create, connect & run nodes |
+| **vs Single-Shot AI Video Tools · Long-Form Continuity** | 5-second slot-machine demos with face drift, broken continuity & manual external stitching | Project-level character, scene & style locks across chapters + **One-Click Novel-to-Film** (up to 10 min in Pro; 1.84M+ verified organic Douyin views, 0-reroll 20-min episodes) |
+| **vs Closed Cloud SaaS · Compute & Post-Production Freedom** | Locked behind high-markup cloud credits, no personal subscription BYOK, hard to take into pro editors | MIT open-source Docker self-hosting + **Pro Desktop BYOK zero-markup bridge** for local Claude Code / Codex subscriptions & custom models; built-in editor exports **FCPXML, Premiere, DaVinci Resolve, OTIO & Jianying / CapCut** |
+| **vs Point Solutions · End-to-End Studio** | Writing, music, 3D camera previs, generation, editing & publishing scattered across 7–8 apps | Unified workspace spanning World Story writing, AI Music, 3D Director Desk previs, parametric B-Rep CAD (`.step`/`.3mf`/`.glb`), viral remake & e-commerce dramas, 17 local SOP engines & multi-platform auto-publishing |
+
+### Full Product Capability Matrix (MIT Community & TapCanvas Pro)
+
+- **Agent-Native Infinite Canvas & MCP**: React Flow infinite node canvas × 5-stage pipeline; Community MIT exposes `/public/mcp` (`ask_tapcanvas`); Pro expands to **56 native MCP tools** (including zero-LLM graph read/write & media tasks) + `@tapcanvas/connect` CLI & `tapcanvas-api` Skill.
+- **One-Click Novel-to-Film & AI Anime Drama**: Upload TXT/Markdown/DOCX/EPUB novels and generate up to 10-minute consistent episodes with locked style, character, scene, and prop cards.
+- **Viral Video Breakdown, Remake & Plot-Twist Commerce Dramas (Pro)**: Parse Douyin/Xiaohongshu links into the canvas, analyze pacing & hooks, and produce 60s plot-twist e-commerce dramas or product TVCs from real product photos.
+- **AI Multi-Track Video Editing, Dubbing/BGM & Multi-NLE Export (Pro)**: 1..200-clip timeline assembly, incremental `EditPatch`, auto BGM ducking, voice dubbing/replacement, bilingual subtitles, and export to **FCPXML / Premiere / DaVinci Resolve / OTIO / CapCut / Jianying**.
+- **World Story Studio, AI Music, 3D Previs, Parametric CAD & UI / Playable Games**: 3D Director Desk previs (Community + Pro), World Editor for serialized novels & interactive stories, AI Music workbench, watertight B-Rep CAD (`.step`/`.3mf`/`.glb`/`.stl`), multi-screen UI / single-file web apps, and Desktop Godot 4 playable game delivery (Pro).
+- **Desktop BYOK Zero-Markup Compute & Multi-Platform Auto-Publishing (Pro)**: Connect local Claude Code / OpenAI Codex subscriptions and custom models at 0 platform markup, automate publishing across Douyin, Xiaohongshu, Bilibili, YouTube, TikTok, Instagram, X, and dispatch jobs remotely via mobile or Feishu / WeCom bots.
 
 ---
 
@@ -345,6 +354,20 @@ Yes. **TapCanvas** (open-source MIT) and **TapCanvas Pro** ([lluban.cn](https://
 <summary><b>How does TapCanvas compare to ComfyUI?</b></summary>
 
 ComfyUI excels at local GPU diffusion graphs (LoRA, ControlNet, custom samplers). TapCanvas shares the infinite node-canvas paradigm but focuses on **AI Agent native control (MCP + CLI/Skill)** and **end-to-end multimodal storytelling** (character/scene locking, storyboarding, voiceover, editing, and one-click novel-to-film) without requiring local VRAM or brittle workflow JSON plumbing.
+
+</details>
+
+<details>
+<summary><b>Does TapCanvas support AI video editing, auto dubbing/BGM, and exporting to Premiere, DaVinci Resolve, FCPX, or CapCut?</b></summary>
+
+Yes. Community Edition includes an editable subtitle timeline and local browser export. **TapCanvas Pro** adds multi-track timeline composition (1..200 segments + incremental `EditPatch`), auto BGM with vocal ducking, voice dubbing/replacement, bilingual subtitles, and direct NLE project export to **FCPXML, Adobe Premiere, DaVinci Resolve, OTIO, and Jianying / CapCut**.
+
+</details>
+
+<details>
+<summary><b>Beyond video, what else can TapCanvas / TapCanvas Pro produce?</b></summary>
+
+Community Edition includes the **3D Director Desk** (DirectorDesk) for camera & character previs. **TapCanvas Pro** adds a **World Story Studio** (worldbuilding, serialized novels, interactive stories & script adaptation), **AI Music Studio** (songs & instrumental BGM), **viral video breakdown & plot-twist e-commerce short dramas**, **parametric B-Rep 3D CAD** (`.step`/`.3mf`/`.glb`/`.stl`), **high-fidelity multi-screen UI / single-file apps**, **Godot 4 playable game delivery** on Desktop, **BYOK zero-markup local Claude Code / OpenAI Codex subscription bridging**, and **multi-platform auto-publishing** (Douyin, Xiaohongshu, Bilibili, YouTube, TikTok, Instagram, X) with mobile & Feishu/WeCom remote dispatch.
 
 </details>
 
